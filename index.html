@@ -88,7 +88,7 @@
     }
 
     /* ================= BASE & LAYOUT ================= */
-    html { font-size: 22px; scroll-behavior: smooth; }
+    html { font-size: 24px; scroll-behavior: smooth; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
@@ -331,11 +331,11 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 6px;
       background-color: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 13px 16px;
+      padding: 10px 14px;
       color: var(--text);
       font-variant-numeric: tabular-nums;
       cursor: pointer;
@@ -352,7 +352,7 @@
     .badge-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
 
     .badge-label {
-      font-size: 0.84rem;
+      font-size: 0.72rem;
       font-weight: 800;
       color: var(--text);
       line-height: 1.2;
@@ -365,12 +365,12 @@
     .badge-graph-link {
       display: inline-flex;
       align-items: center;
-      font-size: 0.62rem;
+      font-size: 0.56rem;
       font-weight: 700;
       color: var(--accent);
       background-color: var(--accent-soft);
       border-radius: 999px;
-      padding: 2px 8px;
+      padding: 2px 7px;
       line-height: 1.3;
       white-space: nowrap;
       flex-shrink: 0;
@@ -390,12 +390,12 @@
     }
 
     .badge-metric { display: flex; flex-direction: column; min-width: 0; }
-    .badge-kicker { font-size: 0.66rem; font-weight: 600; color: var(--muted); line-height: 1.15; }
-    .stat-val { font-weight: 800; font-size: 1.22rem; line-height: 1.16; margin-top: 2px; white-space: nowrap; letter-spacing: -0.02em; }
+    .badge-kicker { font-size: 0.58rem; font-weight: 600; color: var(--muted); line-height: 1.15; }
+    .stat-val { font-weight: 800; font-size: 0.98rem; line-height: 1.16; margin-top: 2px; white-space: nowrap; letter-spacing: -0.02em; }
     .stat-val.accent-val { color: var(--accent); }
 
     .badge-sub {
-      font-size: 0.66rem;
+      font-size: 0.58rem;
       color: var(--muted);
       line-height: 1.2;
       margin-top: 2px;
@@ -653,12 +653,11 @@
       display: flex;
       flex-direction: column;
       min-width: 0;
-      font-size: 0.7rem;
+      font-size: 0.76rem;
       line-height: 1.3;
     }
 
     .now-wind { font-weight: 700; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 4px; }
-    .now-desc { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* ================= FORECAST ROWS & HOURLY ACCORDION ================= */
     .forecast-list { display: flex; flex-direction: column; }
@@ -1245,7 +1244,7 @@
     .btn-install-bottom:hover { border-color: var(--accent); background-color: var(--accent-soft); color: var(--accent); }
 
     @media (max-width: 520px) {
-      html { font-size: 21px; }
+      html { font-size: 22px; }
       .hero-header { padding: calc(11px + env(safe-area-inset-top, 0px)) 12px 11px; }
       .container { padding: 12px 10px 0; }
       .app-logo { width: 36px; height: 36px; }
@@ -1257,13 +1256,13 @@
       .view-tab-btn { padding: 9px 4px; font-size: 0.68rem; gap: 4px; }
       .view-tab-btn svg { width: 14px; height: 14px; }
       .badges-bar { gap: 8px; margin-top: 12px; }
-      .stat-badge { padding: 10px 11px; gap: 7px; border-radius: 12px; }
-      .badge-label { font-size: 0.74rem; }
-      .badge-graph-link { font-size: 0.56rem; padding: 2px 6px; }
+      .stat-badge { padding: 8px 10px; gap: 5px; border-radius: 12px; }
+      .badge-label { font-size: 0.66rem; }
+      .badge-graph-link { font-size: 0.52rem; padding: 2px 6px; }
       .badge-split { gap: 6px; }
-      .badge-kicker { font-size: 0.58rem; }
-      .stat-val { font-size: 1rem; }
-      .badge-sub { font-size: 0.58rem; }
+      .badge-kicker { font-size: 0.52rem; }
+      .stat-val { font-size: 0.86rem; }
+      .badge-sub { font-size: 0.52rem; }
       .nav-toolbar { padding: 5px 6px; margin-bottom: 12px; border-radius: 12px; }
       .tab-btn { padding: 6px 7px; font-size: 0.72rem; }
       .location-tabs.multi-row .tab-btn { padding: 5px 5px; font-size: 0.7rem; }
@@ -1562,10 +1561,6 @@
     const WIND_DIRS = [
       "Pohjoistuulta", "Koillistuulta", "Itätuulta", "Kaakkoistuulta",
       "Etelätuulta", "Lounaistuulta", "Länsituulta", "Luoteistuulta"
-    ];
-    const WIND_DIRS_SHORT = [
-      "Pohjoinen", "Koillinen", "Itä", "Kaakko",
-      "Etelä", "Lounas", "Länsi", "Luode"
     ];
     const WEATHER_TEXTS = {
       0: "Selkeää", 1: "Enimmäkseen selkeää", 2: "Puolipilvistä", 3: "Pilvistä",
@@ -2433,7 +2428,6 @@
     }
 
     const getWindDirName = (deg) => isNum(deg) ? WIND_DIRS[Math.round((deg % 360) / 45) % 8] : "";
-    const getWindDirShort = (deg) => isNum(deg) ? WIND_DIRS_SHORT[Math.round((deg % 360) / 45) % 8] : "";
 
     function getWindArrowSvg(deg, size = 12) {
       if (!isNum(deg)) return "";
@@ -2454,8 +2448,37 @@
       const rise = riseIso.split("T")[1]?.slice(0, 5);
       const set = setIso.split("T")[1]?.slice(0, 5);
       if (!rise || !set) return null;
-      const mins = Math.max(0, Math.round((new Date(setIso) - new Date(riseIso)) / 60000));
+      const mins = Math.round((new Date(setIso) - new Date(riseIso)) / 60000);
+      if (Number.isNaN(mins) || mins <= 0 || mins >= 1440) return null;
       return { rise, set, duration: `${Math.floor(mins / 60)} t ${mins % 60} min` };
+    }
+
+    function solarDeclDeg(date) {
+      const start = Date.UTC(date.getUTCFullYear(), 0, 0);
+      const doy = (Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) - start) / DAY_MS;
+      const g = (2 * Math.PI / 365.24) * (doy - 1);
+      return (0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g)
+        - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g)
+        - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g)) * (180 / Math.PI);
+    }
+
+    function sunRisesOn(lat, date) {
+      return Math.abs(lat - solarDeclDeg(date)) <= 90.833;
+    }
+
+    function findNextSunrise(lat, daily) {
+      for (let i = 1; i < (daily.time?.length || 0); i++) {
+        if (fmtSunInfo(daily.sunrise?.[i], daily.sunset?.[i])) {
+          const d = new Date(`${daily.time[i]}T12:00:00`);
+          return `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`;
+        }
+      }
+      const now = Date.now();
+      for (let i = 1; i <= 200; i++) {
+        const d = new Date(now + i * DAY_MS);
+        if (sunRisesOn(lat, d)) return `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`;
+      }
+      return null;
     }
 
     function fmtDateFi(dateStr, i) {
@@ -2842,13 +2865,12 @@
       }).join("");
 
       const nowCode = current?.weather_code ?? daily.weather_code[0];
-      const nowWindDir = getWindDirShort(current?.wind_direction_10m);
       const nowWindStr = isNum(current?.wind_speed_10m)
-        ? `${getWindArrowSvg(current.wind_direction_10m, 12)}${Math.round(current.wind_speed_10m)} m/s${nowWindDir ? ` ${nowWindDir}` : ""}`
+        ? `${getWindArrowSvg(current.wind_direction_10m, 12)}${Math.round(current.wind_speed_10m)} m/s`
         : "–";
 
       const nowStripHtml = isNum(current?.temperature_2m) ? `
-        <div class="card-now-strip" title="Sää tällä hetkellä">
+        <div class="card-now-strip" title="${esc(WEATHER_TEXTS[nowCode] || "Sää tällä hetkellä")}">
           <div class="now-lead">
             <span class="now-label">Nyt:</span>
             <span class="now-temp ${current.temperature_2m > 0 ? "above-zero" : "below-zero"}">${fmtTemp(current.temperature_2m)}</span>
@@ -2856,14 +2878,21 @@
           ${getWeatherSvg(nowCode, 28)}
           <div class="now-details">
             <span class="now-wind">${nowWindStr}</span>
-            <span class="now-desc">${esc(WEATHER_TEXTS[nowCode] || "Vaihtelevaa")}</span>
           </div>
         </div>` : "";
 
       const sun = fmtSunInfo(daily.sunrise?.[0], daily.sunset?.[0]);
+      const today = new Date();
+      const isMidnightSun = !sun && Math.abs(loc.lat) > 65 && Math.abs(loc.lat + solarDeclDeg(today)) > 89.167;
+      const isPolarNight = !sun && Math.abs(loc.lat) > 65 && !isMidnightSun;
+      const nextRise = isPolarNight ? findNextSunrise(loc.lat, daily) : null;
       const meta = sun
         ? `<span class="sun-pill">${ICO.sunSm}${sun.rise}–${sun.set} (${sun.duration})</span>`
-        : `<span>${loc.lat.toFixed(3)}°N, ${loc.lon.toFixed(3)}°E</span>`;
+        : nextRise
+          ? `<span class="sun-pill">${ICO.sunSm}Aurinko nousee ${nextRise}.</span>`
+          : isMidnightSun
+            ? `<span class="sun-pill">${ICO.sunSm}Yötön yö</span>`
+            : `<span>${loc.lat.toFixed(3)}°N, ${loc.lon.toFixed(3)}°E</span>`;
 
       card.innerHTML = `
         <div class="card-header">
