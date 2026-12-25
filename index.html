@@ -1707,7 +1707,7 @@
         list.innerHTML = items.map((hit, i) => {
           const info = formatGeoHit(hit);
           return `
-            <button type="button" class="ac-item" role="option" aria-selected="false" data-ac-idx="${i}">
+            <button type="button" class="ac-item" role="option" aria-selected="false" data-ac-idx="${i}" onmousedown="event.preventDefault()">
               <span class="ac-flag" aria-hidden="true">${countryFlag(hit.country_code)}</span>
               <span class="ac-text">
                 <div class="ac-name">${esc(hit.name)}</div>
@@ -3144,16 +3144,17 @@
     });
 
     document.addEventListener("click", (e) => {
-      const item = e.target.closest(".ac-item");
+      const item = e.target.closest?.(".ac-item");
       if (item) {
+        e.preventDefault();
         e.stopPropagation();
         const wrap = item.closest(".search-ac-wrap");
         const hit = getAcState(wrap).results[Number(item.dataset.acIdx)];
         if (hit) applySelectedHit(Number(wrap.dataset.slot), hit);
         return;
       }
-      if (!e.target.closest(".search-ac-wrap")) closeAllAutocomplete();
-    });
+      if (!e.target.closest?.(".search-ac-wrap")) closeAllAutocomplete();
+    }, true);
 
     document.addEventListener("keydown", (e) => {
       if (e.target?.matches?.(".search-loc-input")) {
