@@ -739,6 +739,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
     .search-empty-title { font-size: 0.96rem; font-weight: 800; }
@@ -1080,6 +1081,39 @@
     .privacy-list { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
     .privacy-meta { font-size: 0.7rem; color: var(--muted); }
     footer .link-btn { font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+
+    .geo-modal { padding: 18px 20px; max-width: 440px; gap: 12px; }
+
+    .geo-modal-tip {
+      background: var(--accent-soft);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.74rem;
+      line-height: 1.38;
+    }
+
+    .geo-modal-view { display: flex; flex-direction: column; gap: 10px; }
+    .geo-modal-actions { display: flex; gap: 8px; }
+    .geo-modal-actions .btn { flex: 1; padding: 9px 12px; }
+
+    .btn-secondary {
+      background-color: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover { background-color: var(--surface-3); }
+
+    .geo-step-current {
+      background: var(--card-bg);
+      border: 1px solid var(--accent);
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+
+    .geo-retry-note { font-size: 0.73rem; color: var(--danger); font-weight: 600; }
+
     .hist-modal { padding: 18px; max-width: 640px; gap: 10px; }
 
     .hist-modal-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
@@ -1277,7 +1311,7 @@
       .temp-min { min-width: 1.75rem; font-size: 0.76rem; }
       .hourly-panel { padding: 8px 4px; }
       .hourly-meta { gap: 6px; font-size: 0.7rem; }
-      .hist-modal, .privacy-modal { padding: 14px 12px; }
+      .hist-modal, .privacy-modal, .geo-modal { padding: 14px 12px; }
       .hist-modal-tab { padding: 5px 6px; font-size: 0.68rem; }
       .hist-stat-value { font-size: 0.88rem; }
     }
@@ -1548,6 +1582,48 @@
     </div>
   </div>
 
+  <!-- Sijaintilupa-modaali -->
+  <div class="modal-backdrop hidden" id="geo-permission-modal" onclick="if(event.target===this)closeModal('geo-permission-modal')">
+    <div class="modal-dialog geo-modal" role="dialog" aria-modal="true" aria-labelledby="geo-modal-title">
+      <div class="hist-modal-header">
+        <div class="install-modal-head">
+          <div class="search-empty-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+          </div>
+          <div>
+            <h3 id="geo-modal-title">Sallitaanko sijainnin käyttö?</h3>
+            <p class="hist-modal-sub" id="geo-modal-sub">Nopeampi sää nykyiselle alueellesi</p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-icon" onclick="closeModal('geo-permission-modal')" aria-label="Sulje">✕</button>
+      </div>
+
+      <div id="geo-prompt-view" class="geo-modal-view">
+        <div class="install-steps">
+          <p><strong>Sää automaattisesti:</strong> Saat ennusteen, lähimmät havainnot ja säävaroitukset ilman käsin hakemista.</p>
+          <p><strong>Karkea tarkkuus riittää:</strong> Tarkkaa osoitetta ei kysytä – koordinaatit pyöristetään noin 1 km tarkkuuteen.</p>
+          <p><strong>Vain omalla laitteellasi:</strong> Sijainti tallentuu vain selaimeesi, ja voit poistaa sen milloin tahansa.</p>
+        </div>
+        <p class="geo-modal-tip">Valitse seuraavassa ikkunassa <strong>Salli sovellusta käytettäessä</strong> (tai <strong>Salli</strong>). Androidilla <strong>Likimääräinen</strong> tarkkuus riittää hyvin.</p>
+      </div>
+
+      <div id="geo-denied-view" class="geo-modal-view hidden">
+        <div class="install-steps" id="geo-denied-steps">
+          <p>Puhelin ei näytä lupakyselyä uudelleen automaattisesti, kun lupa on aiemmin estetty.</p>
+          <p data-platform="android"><strong>Android (Chrome):</strong> Napauta osoitepalkin vasemman reunan <strong>asetuskuvaketta</strong> (tai <strong>⋮ → Asetukset → Sivustoasetukset → Sijainti</strong>) ja valitse <strong>Salli</strong>.</p>
+          <p data-platform="ios"><strong>iPhone / iPad (Safari):</strong> Napauta osoitepalkin vasemman reunan <strong>sivuasetuskuvaketta → Sivustoasetukset → Sijainti → Salli</strong>. <em>(Tarvittaessa: Asetukset → Tietosuoja ja suojaus → Sijaintipalvelut → Safari-sivustot.)</em></p>
+          <p data-platform="desktop"><strong>Tietokone (Chrome / Edge):</strong> Klikkaa osoitepalkin vasemman reunan kuvaketta ja vaihda <strong>Sijainti → Salli</strong>.</p>
+        </div>
+        <p id="geo-retry-note" class="geo-retry-note hidden">Sijaintilupa on edelleen estetty. Tarkista asetus ja yritä uudelleen.</p>
+      </div>
+
+      <div class="geo-modal-actions">
+        <button type="button" class="btn btn-secondary" id="geo-cancel-btn" onclick="closeModal('geo-permission-modal')">Ei nyt</button>
+        <button type="button" class="btn" id="geo-confirm-btn" onclick="confirmGeoPermission()">Jatka ja salli</button>
+      </div>
+    </div>
+  </div>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
     "use strict";
@@ -1671,6 +1747,7 @@
     let warningsSeq = 0;
     let locateSeq = 0;
     let autoLocateSeq = 0;
+    let pendingGeoSlot = null;
 
     /* ================= UTILITIES ================= */
     const $ = (id) => document.getElementById(id);
@@ -2040,7 +2117,7 @@
       else s.timer = setTimeout(run, 250);
     }
 
-    function getCoarsePosition() {
+    function getCoarsePosition({ timeout = 15000 } = {}) {
       return new Promise((resolve, reject) => {
         if (!window.isSecureContext) {
           return reject(new Error("Paikannus vaatii suojatun HTTPS-yhteyden."));
@@ -2059,9 +2136,11 @@
               2: "Sijaintia ei saatu määritettyä juuri nyt.",
               3: "Paikannus aikakatkaistiin. Yritä uudelleen."
             };
-            reject(new Error(msgs[err.code] || "Paikannus epäonnistui."));
+            const error = new Error(msgs[err.code] || "Paikannus epäonnistui.");
+            error.code = err.code;
+            reject(error);
           },
-          { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 }
+          { enableHighAccuracy: false, timeout, maximumAge: 600000 }
         );
       });
     }
@@ -2111,33 +2190,110 @@
       }
     }
 
-    async function locateForSlot(key, btnEl = null) {
+    function detectPlatform() {
+      const ua = navigator.userAgent || "";
+      if (/iPad|iPhone|iPod/.test(ua) || (ua.includes("Mac") && "ontouchend" in document)) return "ios";
+      if (/Android/i.test(ua)) return "android";
+      return "desktop";
+    }
+
+    function setLocateButtonsBusy(key, busy) {
+      [`card-${key}`, `obs-card-${key}`].forEach((id) => {
+        const btn = $(id)?.querySelector(".locate-btn");
+        if (!btn) return;
+        btn.disabled = busy;
+        const span = btn.querySelector("span");
+        if (span) span.textContent = busy ? "Paikannetaan..." : "Käytä nykyistä sijaintia";
+      });
+    }
+
+    function setGeoModalBusy(busy) {
+      const confirmBtn = $("geo-confirm-btn");
+      if (!confirmBtn) return;
+      const isDenied = $("geo-permission-modal")?.dataset.mode === "denied";
+      confirmBtn.disabled = busy;
+      confirmBtn.textContent = busy ? "Tarkistetaan..." : (isDenied ? "Yritä uudelleen" : "Jatka ja salli");
+    }
+
+    function openGeoPermissionModal(key, mode = "prompt", showRetryNote = false) {
+      pendingGeoSlot = key;
+      const modal = $("geo-permission-modal");
+      const isDenied = mode === "denied";
+      modal.dataset.mode = isDenied ? "denied" : "prompt";
+
+      $("geo-modal-title").textContent = isDenied ? "Sijaintilupa on estetty" : "Sallitaanko sijainnin käyttö?";
+      $("geo-modal-sub").textContent = isDenied ? "Salli lupa selaimen asetuksista jatkaaksesi" : "Nopeampi sää nykyiselle alueellesi";
+      $("geo-prompt-view").classList.toggle("hidden", isDenied);
+      $("geo-denied-view").classList.toggle("hidden", !isDenied);
+      $("geo-retry-note").classList.toggle("hidden", !showRetryNote);
+      $("geo-cancel-btn").textContent = isDenied ? "Sulje" : "Ei nyt";
+      setGeoModalBusy(false);
+
+      if (isDenied) {
+        const platform = detectPlatform();
+        document.querySelectorAll("#geo-denied-steps [data-platform]").forEach((el) => {
+          el.classList.toggle("geo-step-current", el.dataset.platform === platform);
+        });
+      }
+
+      modal.classList.remove("hidden");
+      $("geo-confirm-btn")?.focus();
+    }
+
+    function confirmGeoPermission() {
+      const key = pendingGeoSlot;
+      if (!key) return closeModal("geo-permission-modal");
+      const isDenied = $("geo-permission-modal")?.dataset.mode === "denied";
+      if (isDenied) {
+        $("geo-retry-note")?.classList.add("hidden");
+        setGeoModalBusy(true);
+      } else {
+        closeModal("geo-permission-modal");
+      }
+      runLocateForSlot(key, { fromDenied: isDenied });
+    }
+
+    async function runLocateForSlot(key, { fromDenied = false } = {}) {
       const seq = ++locateSeq;
       const prevLoc = getLoc(key);
       closeAllAutocomplete();
       showSlotFeedback(key, "");
+      setLocateButtonsBusy(key, true);
 
-      const setBusy = (busy) => {
-        if (!btnEl?.isConnected) return;
-        btnEl.disabled = busy;
-        const span = btnEl.querySelector("span");
-        if (span) span.textContent = busy ? "Paikannetaan..." : "Käytä nykyistä sijaintia";
-      };
-
-      setBusy(true);
       try {
-        const { lat, lon } = await getCoarsePosition();
+        const { lat, lon } = await getCoarsePosition({ timeout: 15000 });
+        if (fromDenied) closeModal("geo-permission-modal");
         if (seq !== locateSeq || !state.slotKeys.includes(key) || getLoc(key) !== prevLoc) return;
         const hit = await reverseGeocode(lat, lon);
         if (seq !== locateSeq || !state.slotKeys.includes(key) || getLoc(key) !== prevLoc) return;
         await applySelectedHit(key, hit, { isAuto: true });
       } catch (err) {
-        if (seq === locateSeq && state.slotKeys.includes(key) && getLoc(key) === prevLoc) {
+        if (seq !== locateSeq || !state.slotKeys.includes(key) || getLoc(key) !== prevLoc) return;
+        if (err.code === 1) {
+          openGeoPermissionModal(key, "denied", fromDenied);
+        } else {
+          if (fromDenied) closeModal("geo-permission-modal");
           showSlotFeedback(key, err.message || "Paikannus epäonnistui.");
         }
       } finally {
-        setBusy(false);
+        setLocateButtonsBusy(key, false);
+        setGeoModalBusy(false);
       }
+    }
+
+    async function locateForSlot(key) {
+      closeAllAutocomplete();
+      showSlotFeedback(key, "");
+      if (!window.isSecureContext) {
+        return showSlotFeedback(key, "Paikannus vaatii suojatun HTTPS-yhteyden.");
+      }
+      if (!navigator.geolocation) {
+        return showSlotFeedback(key, "Selaimesi ei tue paikannusta.");
+      }
+      const perm = await getGeoPermissionState();
+      if (perm === "granted") return runLocateForSlot(key);
+      if (perm === "denied") return openGeoPermissionModal(key, "denied");
+      openGeoPermissionModal(key, "prompt");
     }
 
     async function refreshAutoLocation() {
@@ -2158,7 +2314,7 @@
 
       const seq = ++autoLocateSeq;
       try {
-        const { lat, lon } = await getCoarsePosition();
+        const { lat, lon } = await getCoarsePosition({ timeout: 8000 });
         if (seq !== autoLocateSeq || getLoc(loc.key) !== loc || !loc.isAuto) return;
         if (haversineKm(loc.lat, loc.lon, lat, lon) < AUTO_LOC_MIN_MOVE_KM) return;
 
@@ -2309,7 +2465,7 @@
           </form>
           <div class="ac-list hidden" role="listbox" aria-label="Paikkakuntaehdotukset"></div>
         </div>
-        <button type="button" class="btn locate-btn" onclick="locateForSlot('${key}',this)">${ICO.locate}<span>Käytä nykyistä sijaintia</span></button>
+        <button type="button" class="btn locate-btn" onclick="locateForSlot('${key}')">${ICO.locate}<span>Käytä nykyistä sijaintia</span></button>
         <div class="search-feedback hidden"></div>
         <div class="quick-cities">
           ${getQuickCities(key).map((c) => `<button type="button" class="quick-city-chip" onclick="searchLocationForSlot('${key}','${c}')">${c}</button>`).join("")}
@@ -3921,7 +4077,7 @@
       }
 
       if (e.key === "Escape") {
-        ["forecast-chart-modal", "obs-history-modal", "install-modal", "privacy-modal"].forEach(closeModal);
+        ["forecast-chart-modal", "obs-history-modal", "install-modal", "privacy-modal", "geo-permission-modal"].forEach(closeModal);
       } else if ((e.key === "Enter" || e.key === " ") && e.target?.matches?.('[role="button"][tabindex="0"]')) {
         e.preventDefault();
         e.target.click();
