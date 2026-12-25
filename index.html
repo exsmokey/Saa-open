@@ -302,16 +302,23 @@
       flex: 1;
       min-width: 0;
       display: flex;
+      align-items: stretch;
       background-color: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 4px;
       gap: 4px;
       box-shadow: var(--shadow);
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
     }
 
+    .location-tabs::-webkit-scrollbar { display: none; }
+
     .tab-btn {
-      flex: 1;
+      flex: 1 0 0;
+      min-width: 88px;
       background: transparent;
       border: none;
       border-radius: 9px;
@@ -323,7 +330,6 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 0;
       transition: background-color 0.15s ease, color 0.15s ease;
     }
 
@@ -331,6 +337,29 @@
     .tab-btn:hover:not(.active) { background-color: var(--surface-2); color: var(--text); }
     .tab-btn.in-view:not(.active) { background-color: var(--accent-soft); color: var(--accent); }
     .tab-btn.active { background-color: var(--accent); color: var(--btn-text); }
+
+    .add-tab-btn {
+      flex: 0 0 auto;
+      min-width: 36px;
+      background: var(--surface-2);
+      border: 1px dashed var(--border);
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .add-tab-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .add-tab-btn.compact .add-tab-label { display: none; }
+    .add-tab-btn.compact { padding: 6px 9px; }
 
     .cols-switcher {
       display: inline-flex;
@@ -367,20 +396,22 @@
       transition: background-color 0.15s ease, color 0.15s ease;
     }
 
-    .cols-btn:hover:not(.active) { background-color: var(--surface-2); color: var(--text); }
+    .cols-btn:hover:not(.active):not(:disabled) { background-color: var(--surface-2); color: var(--text); }
     .cols-btn.active { background-color: var(--accent); color: var(--btn-text); }
+    .cols-btn:disabled { opacity: 0.32; cursor: not-allowed; }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 780px);
+      justify-content: center;
       gap: 18px;
       align-items: start;
     }
 
     .grid .card.slot-hidden { display: none; }
     .grid[data-cols="1"] { grid-template-columns: minmax(0, 780px); justify-content: center; }
-    .grid[data-cols="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .grid[data-cols="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid[data-cols="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: stretch; }
+    .grid[data-cols="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); justify-content: stretch; }
 
     @media (max-width: 1120px) and (min-width: 721px) {
       .grid[data-cols="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -406,9 +437,7 @@
       .grid[data-cols="1"],
       .grid[data-cols="2"],
       .grid[data-cols="3"] { grid-template-columns: 1fr; }
-      .grid[data-mobile-view="loc1"] .card:not(.loc-loc1),
-      .grid[data-mobile-view="loc2"] .card:not(.loc-loc2),
-      .grid[data-mobile-view="loc3"] .card:not(.loc-loc3) { display: none; }
+      .grid .card:not(.selected-loc-card) { display: none; }
     }
 
     .card {
@@ -1141,7 +1170,9 @@
       .badge-kicker { font-size: 0.6rem; }
       .stat-val { font-size: 0.92rem; }
       .badge-sub { font-size: 0.61rem; }
-      .tab-btn { padding: 7px 6px; font-size: 0.76rem; }
+      .tab-btn { padding: 7px 6px; font-size: 0.76rem; min-width: 78px; }
+      .add-tab-btn .add-tab-label { display: none; }
+      .add-tab-btn { padding: 6px 9px; }
       .card { padding: 13px 10px; }
       .obs-metrics-bottom { gap: 5px; }
       .obs-metric-box { padding: 7px; }
@@ -1169,7 +1200,7 @@
           <img class="app-logo" alt="" width="40" height="40">
           <div class="title-block">
             <h1 id="page-title">10 vrk sääennuste</h1>
-            <p class="subtitle" id="page-subtitle">Valitse enintään 3 paikkakuntaa · MET Norway</p>
+            <p class="subtitle" id="page-subtitle">Valitse enintään 6 paikkakuntaa · MET Norway</p>
           </div>
         </div>
         <div class="header-actions">
@@ -1226,31 +1257,19 @@
     </header>
 
     <div class="nav-toolbar">
-      <nav class="location-tabs" aria-label="Paikkakuntavalinta">
-        <button class="tab-btn active" data-tab="loc1" id="tab-loc1" onclick="selectLocationTab('loc1')"><span>🔍 Paikka 1</span></button>
-        <button class="tab-btn" data-tab="loc2" id="tab-loc2" onclick="selectLocationTab('loc2')"><span>🔍 Paikka 2</span></button>
-        <button class="tab-btn" data-tab="loc3" id="tab-loc3" onclick="selectLocationTab('loc3')"><span>🔍 Paikka 3</span></button>
-      </nav>
-      <div class="cols-switcher" role="group" aria-label="Näytettävien paikkojen määrä rinnakkain">
+      <nav class="location-tabs" id="location-tabs" aria-label="Paikkakuntavalinta"></nav>
+      <div class="cols-switcher hidden" id="cols-switcher" role="group" aria-label="Näytettävien paikkojen määrä rinnakkain">
         <span class="cols-label" aria-hidden="true">Rinnakkain</span>
         <button type="button" class="cols-btn" data-cols="1" onclick="setVisibleCols(1)" aria-pressed="false" title="Näytä 1 paikka kerrallaan">1</button>
         <button type="button" class="cols-btn" data-cols="2" onclick="setVisibleCols(2)" aria-pressed="false" title="Näytä 2 paikkaa rinnakkain">2</button>
-        <button type="button" class="cols-btn active" data-cols="3" onclick="setVisibleCols(3)" aria-pressed="true" title="Näytä 3 paikkaa rinnakkain">3</button>
+        <button type="button" class="cols-btn" data-cols="3" onclick="setVisibleCols(3)" aria-pressed="false" title="Näytä 3 paikkaa rinnakkain">3</button>
       </div>
     </div>
 
-    <main class="grid" id="weather-grid" data-mobile-view="loc1" data-cols="3">
-      <section class="card loc-loc1 selected-loc-card" id="card-loc1" onclick="selectLocationTab('loc1')"></section>
-      <section class="card loc-loc2" id="card-loc2" onclick="selectLocationTab('loc2')"></section>
-      <section class="card loc-loc3" id="card-loc3" onclick="selectLocationTab('loc3')"></section>
-    </main>
+    <main class="grid" id="weather-grid" data-cols="1"></main>
 
     <section id="observations-section" class="hidden" aria-label="Säähavainnot">
-      <div class="grid" id="obs-grid" data-mobile-view="loc1" data-cols="3">
-        <section class="card loc-loc1 selected-loc-card" id="obs-card-loc1" onclick="selectLocationTab('loc1')"></section>
-        <section class="card loc-loc2" id="obs-card-loc2" onclick="selectLocationTab('loc2')"></section>
-        <section class="card loc-loc3" id="obs-card-loc3" onclick="selectLocationTab('loc3')"></section>
-      </div>
+      <div class="grid" id="obs-grid" data-cols="1"></div>
 
       <div class="obs-bottom-layout">
         <article class="card radar-card">
@@ -1372,7 +1391,8 @@
     "use strict";
 
     /* ================= CONFIG & STATE ================= */
-    const SLOT_KEYS = ["loc1", "loc2", "loc3"];
+    const MAX_SLOTS = 6;
+    const ALL_SLOT_KEYS = Array.from({ length: MAX_SLOTS }, (_, i) => `loc${i + 1}`);
     const STORAGE = {
       slots: "weather_selected_locations_v1",
       tab: "weather_active_tab_v1",
@@ -1380,7 +1400,7 @@
       scope: "weather_search_scope_v1",
       theme: "weather_theme"
     };
-    const QUICK_CITIES = ["Helsinki", "Tampere", "Turku", "Oulu", "Rovaniemi", "Kuopio"];
+    const QUICK_CITIES = ["Helsinki", "Tampere", "Turku", "Oulu", "Rovaniemi", "Kuopio", "Jyväskylä", "Vaasa"];
     const GEO_API_URL = "https://geocoding-api.open-meteo.com/v1/search";
     const FMI_WFS_URL = "https://opendata.fmi.fi/wfs?service=WFS&version=2.0.0&request=getFeature&storedquery_id=fmi::observations::weather::simple";
     const FMI_WMS_URL = "https://openwms.fmi.fi/geoserver/Radar/wms";
@@ -1428,7 +1448,8 @@
     };
 
     const state = {
-      locations: [null, null, null],
+      slotKeys: ["loc1"],
+      locations: { loc1: null },
       editingSlots: {},
       weather: {},
       obsLoaded: {},
@@ -1439,7 +1460,7 @@
       histMetric: "rain",
       view: "forecast",
       activeTab: "loc1",
-      recentTabs: [...SLOT_KEYS],
+      recentTabs: ["loc1"],
       cols: 3,
       searchScope: "world",
       installPrompt: null,
@@ -1505,9 +1526,9 @@
       return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    const slotIdx = (key) => Math.max(0, SLOT_KEYS.indexOf(key));
-    const getSelected = () => state.locations.filter(Boolean);
-    const getLoc = (key) => state.locations[slotIdx(key)] || null;
+    const slotNumber = (key) => Math.max(0, state.slotKeys.indexOf(key)) + 1;
+    const getSelected = () => state.slotKeys.map((k) => state.locations[k]).filter(Boolean);
+    const getLoc = (key) => state.locations[key] || null;
     const closeModal = (id) => $(id)?.classList.add("hidden");
 
     function formatGeoHit(hit) {
@@ -1536,8 +1557,7 @@
       };
     }
 
-    function buildSlotLocation(idx, lat, lon, displayName, shortName, city, admin1 = "", municipality = "", countryCode = "FI") {
-      const key = SLOT_KEYS[idx];
+    function buildSlotLocation(key, lat, lon, displayName, shortName, city, admin1 = "", municipality = "", countryCode = "FI") {
       const slugShort = slugifyFi(shortName || city);
       const slugMuni = slugifyFi(municipality);
       const fmiPath = countryCode === "FI" && slugMuni && slugMuni !== slugShort
@@ -1545,7 +1565,7 @@
         : slugShort;
       const bbox = (dx, dy) => `bbox=${(lon - dx).toFixed(3)},${(lat - dy).toFixed(3)},${(lon + dx).toFixed(3)},${(lat + dy).toFixed(3)}`;
       return {
-        key, slotIndex: idx, lat, lon,
+        key, lat, lon,
         name: displayName,
         shortName,
         city: city || shortName,
@@ -1562,19 +1582,19 @@
       };
     }
 
-    function saveSlots() {
-      const data = state.locations.map((l) => l && {
-        lat: l.lat, lon: l.lon, displayName: l.name, shortName: l.shortName,
-        city: l.city, admin1: l.admin1, municipality: l.municipality, countryCode: l.countryCode
-      });
-      store.set(STORAGE.slots, JSON.stringify(data));
+    function saveActiveTab() {
+      const filledKeys = state.slotKeys.filter((k) => state.locations[k]);
+      const idx = filledKeys.indexOf(state.activeTab);
+      store.set(STORAGE.tab, ALL_SLOT_KEYS[idx >= 0 ? idx : 0]);
     }
 
-    function updateTabLabels() {
-      SLOT_KEYS.forEach((key, i) => {
-        const btn = $(`tab-${key}`);
-        if (btn) btn.innerHTML = `<span>${state.locations[i] ? esc(state.locations[i].shortName) : `🔍 Paikka ${i + 1}`}</span>`;
-      });
+    function saveSlots() {
+      const data = getSelected().map((l) => ({
+        lat: l.lat, lon: l.lon, displayName: l.name, shortName: l.shortName,
+        city: l.city, admin1: l.admin1, municipality: l.municipality, countryCode: l.countryCode
+      }));
+      store.set(STORAGE.slots, JSON.stringify(data));
+      saveActiveTab();
     }
 
     function updateSubtitle() {
@@ -1582,10 +1602,11 @@
       if (!el) return;
       const sel = getSelected().map((l) => l.shortName);
       const isObs = state.view === "observations";
-      const src = isObs ? (sel.length === 3 ? "FMI" : "Ilmatieteen laitos") : "MET Norway";
-      const names = sel.length === 0 ? "Valitse enintään 3 paikkakuntaa"
+      const src = isObs ? (sel.length >= 3 ? "FMI" : "Ilmatieteen laitos") : "MET Norway";
+      const names = sel.length === 0 ? `Valitse enintään ${MAX_SLOTS} paikkakuntaa`
         : sel.length === 1 ? sel[0]
-        : `${sel.slice(0, -1).join(", ")} & ${sel[sel.length - 1]}`;
+        : sel.length <= 3 ? `${sel.slice(0, -1).join(", ")} & ${sel[sel.length - 1]}`
+        : `${sel.length} paikkakuntaa (${sel.slice(0, 2).join(", ")}…)`;
       el.textContent = `${names} · ${src}`;
     }
 
@@ -1809,12 +1830,12 @@
     function scheduleAutocomplete(input, immediate = false) {
       const wrap = input.closest(".search-ac-wrap");
       if (!wrap) return;
-      const idx = Number(wrap.dataset.slot);
+      const key = wrap.dataset.slot;
       const query = input.value.trim();
       const cacheKey = makeGeoCacheKey(query);
       const s = getAcState(wrap);
 
-      showSlotFeedback(idx, "");
+      showSlotFeedback(key, "");
       clearTimeout(s.timer);
       s.ctrl?.abort();
       s.activeIdx = -1;
@@ -1854,20 +1875,86 @@
       else s.timer = setTimeout(run, 250);
     }
 
-    /* ================= SLOT, COLUMNS & SEARCH UI ================= */
+    /* ================= DYNAMIC SLOTS, COLUMNS & SEARCH UI ================= */
+    function ensureSlotCardDom(key) {
+      [["weather-grid", `card-${key}`], ["obs-grid", `obs-card-${key}`]].forEach(([gridId, cardId]) => {
+        if ($(cardId)) return;
+        const sec = document.createElement("section");
+        sec.className = `card loc-${key}`;
+        sec.id = cardId;
+        sec.onclick = () => selectLocationTab(key);
+        $(gridId).appendChild(sec);
+      });
+    }
+
+    function renderTabs() {
+      const nav = $("location-tabs");
+      if (!nav) return;
+      const count = state.slotKeys.length;
+      const tabsHtml = state.slotKeys.map((key, i) => {
+        const loc = state.locations[key];
+        const active = key === state.activeTab;
+        return `<button class="tab-btn ${active ? "active" : ""}" data-tab="${key}" id="tab-${key}" onclick="selectLocationTab('${key}')"><span>${loc ? esc(loc.shortName) : `🔍 Paikka ${i + 1}`}</span></button>`;
+      }).join("");
+
+      const addHtml = count < MAX_SLOTS
+        ? `<button type="button" class="add-tab-btn ${count >= 4 ? "compact" : ""}" id="add-slot-btn" onclick="addSlot()" title="Lisää paikkakunta (${count}/${MAX_SLOTS})" aria-label="Lisää paikkakunta (${count}/${MAX_SLOTS})"><span aria-hidden="true">+</span><span class="add-tab-label">Lisää</span></button>`
+        : "";
+
+      nav.innerHTML = tabsHtml + addHtml;
+      applyVisibleCards();
+    }
+
+    function syncSlotLabels() {
+      const canRemove = state.slotKeys.length > 1;
+      const actionLabel = canRemove ? "Poista paikka" : "Tyhjennä paikka";
+      state.slotKeys.forEach((key, i) => {
+        const num = i + 1;
+        [`card-${key}`, `obs-card-${key}`].forEach((id) => {
+          const card = $(id);
+          if (!card) return;
+          const emptyTitle = card.querySelector("[data-empty-title]");
+          if (emptyTitle) emptyTitle.textContent = `Paikka ${num}`;
+          const emptyRemove = card.querySelector("[data-empty-remove]");
+          if (emptyRemove) emptyRemove.classList.toggle("hidden", !canRemove);
+          const drawerHeading = card.querySelector("[data-drawer-heading]");
+          if (drawerHeading) drawerHeading.textContent = `Vaihda paikka ${num}`;
+          const drawerRemove = card.querySelector("[data-drawer-remove]");
+          if (drawerRemove) drawerRemove.textContent = actionLabel;
+          const headerRemove = card.querySelector("[data-header-remove]");
+          if (headerRemove) {
+            headerRemove.title = actionLabel;
+            headerRemove.setAttribute("aria-label", actionLabel);
+          }
+        });
+      });
+    }
+
     function applyVisibleCards() {
-      const visible = new Set(state.recentTabs.slice(0, state.cols));
-      ["weather-grid", "obs-grid"].forEach((id) => $(id)?.setAttribute("data-cols", String(state.cols)));
-      SLOT_KEYS.forEach((k) => {
+      const count = state.slotKeys.length;
+      const effCols = Math.min(state.cols, count);
+      const validRecent = state.recentTabs.filter((k) => state.slotKeys.includes(k));
+      const visible = new Set(validRecent.slice(0, effCols));
+
+      ["weather-grid", "obs-grid"].forEach((id) => $(id)?.setAttribute("data-cols", String(effCols)));
+
+      state.slotKeys.forEach((k) => {
         const isVisible = visible.has(k);
         $(`card-${k}`)?.classList.toggle("slot-hidden", !isVisible);
         $(`obs-card-${k}`)?.classList.toggle("slot-hidden", !isVisible);
-        $(`tab-${k}`)?.classList.toggle("in-view", isVisible && k !== state.activeTab && state.cols === 2);
+        $(`tab-${k}`)?.classList.toggle("in-view", isVisible && k !== state.activeTab && effCols > 1);
       });
+
+      const switcher = $("cols-switcher");
+      if (switcher) switcher.classList.toggle("hidden", count <= 1);
       document.querySelectorAll(".cols-btn").forEach((b) => {
-        const active = Number(b.dataset.cols) === state.cols;
+        const c = Number(b.dataset.cols);
+        const disabled = c > count;
+        const active = c === effCols;
+        b.disabled = disabled;
         b.classList.toggle("active", active);
         b.setAttribute("aria-pressed", String(active));
+        b.title = disabled ? `Lisää vähintään ${c} paikkaa` : c === 1 ? "Näytä 1 paikka kerrallaan" : `Näytä ${c} paikkaa rinnakkain`;
       });
     }
 
@@ -1880,20 +1967,41 @@
       applyVisibleCards();
     }
 
-    function getQuickCities(excludeIdx) {
-      const used = new Set(state.locations.filter((l, i) => l && i !== excludeIdx).map((l) => l.shortName.toLowerCase()));
+    function addSlot() {
+      if (state.slotKeys.length >= MAX_SLOTS) return;
+      const key = ALL_SLOT_KEYS.find((k) => !state.slotKeys.includes(k));
+      if (!key) return;
+
+      closeAllAutocomplete();
+      state.slotKeys.push(key);
+      state.locations[key] = null;
+      ensureSlotCardDom(key);
+      renderEmptySlot(key);
+      syncSlotLabels();
+      renderTabs();
+      applyLocationSelection(key, true, true);
+      $(`tab-${key}`)?.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" });
+      setTimeout(() => $(`${state.view === "observations" ? "obs-" : ""}card-${key}`)?.querySelector(".search-loc-input")?.focus(), 40);
+    }
+
+    function getQuickCities(excludeKey) {
+      const used = new Set(
+        state.slotKeys
+          .filter((k) => k !== excludeKey && state.locations[k])
+          .map((k) => state.locations[k].shortName.toLowerCase())
+      );
       return QUICK_CITIES.filter((c) => !used.has(c.toLowerCase())).slice(0, 4);
     }
 
-    const buildSearchForm = (idx, val, placeholder) => {
+    const buildSearchForm = (key, val, placeholder) => {
       const fi = state.searchScope === "fi";
       return `
         <div class="search-scope" role="group" aria-label="Hakualue">
           <button type="button" class="scope-btn ${fi ? "active" : ""}" data-scope="fi" onmousedown="event.preventDefault()" onclick="setSearchScope('fi',this)" aria-pressed="${fi}">🇫🇮 Vain Suomi</button>
           <button type="button" class="scope-btn ${!fi ? "active" : ""}" data-scope="world" onmousedown="event.preventDefault()" onclick="setSearchScope('world',this)" aria-pressed="${!fi}">🌍 Koko maailma</button>
         </div>
-        <div class="search-ac-wrap" data-slot="${idx}">
-          <form class="search-loc-form" onsubmit="event.preventDefault();event.stopPropagation();searchLocationForSlot(${idx},this.querySelector('input').value,this)">
+        <div class="search-ac-wrap" data-slot="${key}">
+          <form class="search-loc-form" onsubmit="event.preventDefault();event.stopPropagation();searchLocationForSlot('${key}',this.querySelector('input').value,this)">
             <input type="text" class="search-loc-input" value="${esc(val)}" placeholder="${placeholder}" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-label="Paikkakunnan nimi">
             <button type="submit" class="btn">Hae</button>
           </form>
@@ -1901,28 +2009,34 @@
         </div>
         <div class="search-feedback hidden"></div>
         <div class="quick-cities">
-          ${getQuickCities(idx).map((c) => `<button type="button" class="quick-city-chip" onclick="searchLocationForSlot(${idx},'${c}')">${c}</button>`).join("")}
+          ${getQuickCities(key).map((c) => `<button type="button" class="quick-city-chip" onclick="searchLocationForSlot('${key}','${c}')">${c}</button>`).join("")}
         </div>`;
     };
 
-    const buildSlotTools = (loc) => `
-      <span class="slot-tools" onclick="event.stopPropagation()">
-        <button type="button" class="slot-tool-btn" onclick="toggleSlotDrawer('${loc.key}')" title="Vaihda paikkakunta">🔍 Vaihda</button>
-        <button type="button" class="slot-tool-btn clear-btn" onclick="clearSlotLocation(${loc.slotIndex})" title="Tyhjennä paikka" aria-label="Tyhjennä paikka">✕</button>
-      </span>`;
+    const buildSlotTools = (loc) => {
+      const label = state.slotKeys.length > 1 ? "Poista paikka" : "Tyhjennä paikka";
+      return `
+        <span class="slot-tools" onclick="event.stopPropagation()">
+          <button type="button" class="slot-tool-btn" onclick="toggleSlotDrawer('${loc.key}')" title="Vaihda paikkakunta">🔍 Vaihda</button>
+          <button type="button" class="slot-tool-btn clear-btn" data-header-remove onclick="removeOrClearSlot('${loc.key}')" title="${label}" aria-label="${label}">✕</button>
+        </span>`;
+    };
 
-    const buildSlotDrawer = (loc) => `
-      <div class="slot-search-drawer ${state.editingSlots[loc.key] ? "" : "hidden"}" data-drawer="${loc.key}" onclick="event.stopPropagation()">
-        <div class="slot-drawer-top">
-          <span>Vaihda paikka ${loc.slotIndex + 1}</span>
-          <div class="slot-drawer-actions">
-            <button type="button" class="link-btn danger" onclick="clearSlotLocation(${loc.slotIndex})">Tyhjennä paikka</button>
-            <span>·</span>
-            <button type="button" class="link-btn" onclick="toggleSlotDrawer('${loc.key}',false)">Sulje</button>
+    const buildSlotDrawer = (loc) => {
+      const label = state.slotKeys.length > 1 ? "Poista paikka" : "Tyhjennä paikka";
+      return `
+        <div class="slot-search-drawer ${state.editingSlots[loc.key] ? "" : "hidden"}" data-drawer="${loc.key}" onclick="event.stopPropagation()">
+          <div class="slot-drawer-top">
+            <span data-drawer-heading>Vaihda paikka ${slotNumber(loc.key)}</span>
+            <div class="slot-drawer-actions">
+              <button type="button" class="link-btn danger" data-drawer-remove onclick="removeOrClearSlot('${loc.key}')">${label}</button>
+              <span>·</span>
+              <button type="button" class="link-btn" onclick="toggleSlotDrawer('${loc.key}',false)">Sulje</button>
+            </div>
           </div>
-        </div>
-        ${buildSearchForm(loc.slotIndex, loc.shortName, "Kirjoita paikkakunta...")}
-      </div>`;
+          ${buildSearchForm(loc.key, loc.shortName, "Kirjoita paikkakunta...")}
+        </div>`;
+    };
 
     const buildCardStatus = (title, metaHtml, text, isError = false, loc = null) => `
       <div class="card-header">
@@ -1946,26 +2060,36 @@
       }
     }
 
-    function renderEmptySlot(idx) {
-      const key = SLOT_KEYS[idx];
+    function renderEmptySlot(key) {
+      const num = slotNumber(key);
+      const canRemove = state.slotKeys.length > 1;
       const ph = state.searchScope === "fi" ? "Esim. Helsinki, Tampere, Oulu..." : "Esim. Helsinki, Tukholma, Tokio...";
       const html = `
         <div class="card-header">
           <div class="card-title-area">
-            <h2>Paikka ${idx + 1}</h2>
+            <h2 data-empty-title>Paikka ${num}</h2>
             <p class="card-meta">Ei valittua paikkakuntaa</p>
+          </div>
+          <div class="card-header-right" onclick="event.stopPropagation()">
+            <button type="button" class="slot-tool-btn clear-btn ${canRemove ? "" : "hidden"}" data-empty-remove onclick="removeOrClearSlot('${key}')" title="Poista paikka" aria-label="Poista paikka">✕</button>
           </div>
         </div>
         <div class="search-empty-box" onclick="event.stopPropagation()">
           <div class="search-empty-icon" aria-hidden="true">🔍</div>
           <div class="search-empty-title">Valitse paikkakunta</div>
           <p class="search-empty-desc">Hae kaupunki, kunta tai kylä nähdäksesi 10 päivän ennusteen, säähavainnot ja sijainnin sadetutkassa.</p>
-          ${buildSearchForm(idx, "", ph)}
+          ${buildSearchForm(key, "", ph)}
         </div>`;
       [`card-${key}`, `obs-card-${key}`].forEach((id) => { const el = $(id); if (el) el.innerHTML = html; });
     }
 
-    const renderEmptySlots = () => SLOT_KEYS.forEach((_, i) => { if (!state.locations[i]) renderEmptySlot(i); });
+    function refreshIdleEmptySlots() {
+      state.slotKeys.forEach((key) => {
+        if (state.locations[key]) return;
+        const activeInp = $(`${state.view === "observations" ? "obs-" : ""}card-${key}`)?.querySelector(".search-loc-input");
+        if (!activeInp || !activeInp.value.trim()) renderEmptySlot(key);
+      });
+    }
 
     function renderObsFmiCard(tabKey) {
       const loc = getLoc(tabKey);
@@ -1995,20 +2119,19 @@
     }
 
     function applyLocationSelection(tabKey, persist = true, force = false) {
+      if (!state.slotKeys.includes(tabKey)) tabKey = state.slotKeys[0];
       if (!force && state.activeTab === tabKey) return;
       state.activeTab = tabKey;
-      state.recentTabs = [tabKey, ...state.recentTabs.filter((k) => k !== tabKey)];
-      $("weather-grid").setAttribute("data-mobile-view", tabKey);
-      $("obs-grid").setAttribute("data-mobile-view", tabKey);
+      state.recentTabs = [tabKey, ...state.recentTabs.filter((k) => k !== tabKey && state.slotKeys.includes(k))];
       document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabKey));
-      SLOT_KEYS.forEach((k) => {
+      state.slotKeys.forEach((k) => {
         $(`card-${k}`)?.classList.toggle("selected-loc-card", k === tabKey);
         $(`obs-card-${k}`)?.classList.toggle("selected-loc-card", k === tabKey);
       });
       applyVisibleCards();
       updateLocationBadges(tabKey);
       renderObsFmiCard(tabKey);
-      if (persist) store.set(STORAGE.tab, tabKey);
+      if (persist) saveActiveTab();
     }
 
     function selectLocationTab(tabKey, focusIfEmpty = false) {
@@ -2019,51 +2142,62 @@
       }
     }
 
-    function showSlotFeedback(idx, msg) {
-      const key = SLOT_KEYS[idx];
+    function showSlotFeedback(key, msg) {
       [`card-${key}`, `obs-card-${key}`].forEach((id) => {
         const el = $(id)?.querySelector(".search-feedback");
         if (el) { el.textContent = msg; el.classList.toggle("hidden", !msg); }
       });
     }
 
-    function clearSlotLocation(idx) {
-      const key = SLOT_KEYS[idx];
+    function removeOrClearSlot(key) {
       closeAllAutocomplete();
-      state.locations[idx] = null;
-      state.editingSlots[key] = false;
       delete state.weather[key];
       delete state.obsLoaded[key];
       delete state.obsHistory[key];
+      state.editingSlots[key] = false;
+
+      if (state.slotKeys.length > 1) {
+        state.slotKeys = state.slotKeys.filter((k) => k !== key);
+        state.recentTabs = state.recentTabs.filter((k) => k !== key);
+        delete state.locations[key];
+        $(`card-${key}`)?.remove();
+        $(`obs-card-${key}`)?.remove();
+        if (state.activeTab === key) {
+          state.activeTab = state.recentTabs[0] || state.slotKeys[0];
+        }
+      } else {
+        state.locations[key] = null;
+        renderEmptySlot(key);
+      }
 
       saveSlots();
-      updateTabLabels();
+      syncSlotLabels();
+      refreshIdleEmptySlots();
+      renderTabs();
       updateSubtitle();
-      renderEmptySlots();
-      updateLocationBadges(state.activeTab);
-      renderObsFmiCard(state.activeTab);
+      applyLocationSelection(state.activeTab, true, true);
       updateRadarMarkers();
       recenterRadarMap();
       loadWeatherWarnings();
       stampUpdated();
     }
 
-    async function applySelectedHit(idx, hit) {
-      const key = SLOT_KEYS[idx];
+    async function applySelectedHit(key, hit) {
+      if (!state.slotKeys.includes(key)) return;
       const info = formatGeoHit(hit);
-      const loc = buildSlotLocation(idx, hit.latitude, hit.longitude, info.displayName, hit.name, hit.name, info.admin1, info.municipality, info.countryCode);
+      const loc = buildSlotLocation(key, hit.latitude, hit.longitude, info.displayName, hit.name, hit.name, info.admin1, info.municipality, info.countryCode);
 
       closeAllAutocomplete();
-      state.locations[idx] = loc;
+      state.locations[key] = loc;
       state.editingSlots[key] = false;
       delete state.weather[key];
       delete state.obsLoaded[key];
       delete state.obsHistory[key];
 
       saveSlots();
-      updateTabLabels();
+      renderTabs();
       updateSubtitle();
-      renderEmptySlots();
+      refreshIdleEmptySlots();
       applyLocationSelection(key, true, true);
 
       $(`card-${key}`).innerHTML = buildCardStatus(loc.name, `<span>${loc.lat.toFixed(3)}°N, ${loc.lon.toFixed(3)}°E</span>`, "Ladataan ennustetta...");
@@ -2080,7 +2214,7 @@
       stampUpdated();
     }
 
-    async function searchLocationForSlot(idx, rawQuery, formEl = null) {
+    async function searchLocationForSlot(key, rawQuery, formEl = null) {
       const query = (rawQuery || "").trim();
       if (!query) return;
 
@@ -2089,28 +2223,28 @@
       if (ac) {
         clearTimeout(ac.timer);
         if (ac.activeIdx >= 0 && ac.results[ac.activeIdx]) {
-          return applySelectedHit(idx, ac.results[ac.activeIdx]);
+          return applySelectedHit(key, ac.results[ac.activeIdx]);
         }
         if (ac.lastKey === makeGeoCacheKey(query) && ac.results.length) {
-          return applySelectedHit(idx, ac.results[0]);
+          return applySelectedHit(key, ac.results[0]);
         }
         closeAutocomplete(wrap);
       }
 
-      showSlotFeedback(idx, "");
+      showSlotFeedback(key, "");
       const btn = formEl?.querySelector("button[type='submit']");
       if (btn) { btn.disabled = true; btn.textContent = "..."; }
 
       try {
         const results = await fetchGeoResults(query);
         if (!results.length) {
-          return showSlotFeedback(idx, state.searchScope === "fi"
+          return showSlotFeedback(key, state.searchScope === "fi"
             ? `Paikkakuntaa "${query}" ei löytynyt Suomesta.`
             : `Paikkakuntaa "${query}" ei löytynyt.`);
         }
-        await applySelectedHit(idx, results[0]);
+        await applySelectedHit(key, results[0]);
       } catch {
-        showSlotFeedback(idx, "Haku epäonnistui. Tarkista verkkoyhteys.");
+        showSlotFeedback(key, "Haku epäonnistui. Tarkista verkkoyhteys.");
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = "Hae"; }
       }
@@ -2120,43 +2254,53 @@
       const savedScope = store.get(STORAGE.scope);
       state.searchScope = savedScope === "fi" || savedScope === "world" ? savedScope : "world";
 
+      const validSaved = [];
       try {
         const parsed = JSON.parse(store.get(STORAGE.slots) || "[]");
         if (Array.isArray(parsed)) {
-          SLOT_KEYS.forEach((_, i) => {
-            const p = parsed[i];
-            if (p && isNum(p.lat) && isNum(p.lon)) {
-              state.locations[i] = buildSlotLocation(
-                i, p.lat, p.lon,
-                p.displayName || p.shortName || `Paikka ${i + 1}`,
-                p.shortName || `Paikka ${i + 1}`,
-                p.city || p.shortName || "",
-                p.admin1 || "",
-                p.municipality || "",
-                p.countryCode || "FI"
-              );
-            }
+          parsed.forEach((p) => {
+            if (p && isNum(p.lat) && isNum(p.lon) && validSaved.length < MAX_SLOTS) validSaved.push(p);
           });
         }
       } catch {}
 
-      updateTabLabels();
-      updateSubtitle();
-      renderEmptySlots();
+      state.slotKeys = [];
+      state.locations = {};
 
-      const savedTab = store.get(STORAGE.tab);
-      let initialTab = SLOT_KEYS.includes(savedTab) ? savedTab : "loc1";
-      if (!getLoc(initialTab) && !SLOT_KEYS.includes(savedTab)) {
-        initialTab = state.locations.find(Boolean)?.key || "loc1";
+      if (validSaved.length === 0) {
+        state.slotKeys = ["loc1"];
+        state.locations.loc1 = null;
+        ensureSlotCardDom("loc1");
+        renderEmptySlot("loc1");
+      } else {
+        validSaved.forEach((p, i) => {
+          const key = ALL_SLOT_KEYS[i];
+          const loc = buildSlotLocation(
+            key, p.lat, p.lon,
+            p.displayName || p.shortName || `Paikka ${i + 1}`,
+            p.shortName || `Paikka ${i + 1}`,
+            p.city || p.shortName || "",
+            p.admin1 || "",
+            p.municipality || "",
+            p.countryCode || "FI"
+          );
+          state.slotKeys.push(key);
+          state.locations[key] = loc;
+          ensureSlotCardDom(key);
+          $(`card-${key}`).innerHTML = buildCardStatus(loc.name, `<span>${loc.lat.toFixed(3)}°N, ${loc.lon.toFixed(3)}°E</span>`, "Ladataan ennustetta...");
+          $(`obs-card-${key}`).innerHTML = buildCardStatus(loc.stationTitle, `<span>${esc(loc.stationSub)}</span>`, "Haetaan säähavaintoja...");
+        });
       }
 
-      const others = SLOT_KEYS.filter((k) => k !== initialTab)
-        .sort((a, b) => Number(Boolean(getLoc(b))) - Number(Boolean(getLoc(a))));
-      state.recentTabs = [initialTab, ...others];
+      const savedTab = store.get(STORAGE.tab);
+      const initialTab = state.slotKeys.includes(savedTab) ? savedTab : state.slotKeys[0];
+      state.recentTabs = [initialTab, ...state.slotKeys.filter((k) => k !== initialTab)];
 
       const savedCols = Number(store.get(STORAGE.cols));
       state.cols = [1, 2, 3].includes(savedCols) ? savedCols : 3;
 
+      renderTabs();
+      updateSubtitle();
       applyLocationSelection(initialTab, false, true);
     }
 
@@ -2403,7 +2547,6 @@
       updateSubtitle();
 
       if (toObs) {
-        renderEmptySlots();
         renderObsFmiCard(state.activeTab);
         initRadarMapIfNeeded();
         loadAllObservations(false);
@@ -2442,7 +2585,7 @@
 
     function updateLocationBadges(locKey) {
       const loc = getLoc(locKey);
-      if (!loc) return setBadgeDefaults(`Paikka ${slotIdx(locKey) + 1}`, "Valitse paikka", () => selectLocationTab(locKey, true));
+      if (!loc) return setBadgeDefaults(`Paikka ${slotNumber(locKey)}`, "Valitse paikka", () => selectLocationTab(locKey, true));
 
       const daily = state.weather[loc.key]?.daily;
       if (!daily?.time) return setBadgeDefaults(loc.shortName, "Ladataan...", () => {});
@@ -2690,7 +2833,6 @@
 
     async function loadAllWeather() {
       const sel = getSelected();
-      renderEmptySlots();
       updateSubtitle();
       if (!sel.length) { updateLocationBadges(state.activeTab); return stampUpdated(); }
 
@@ -3001,7 +3143,6 @@
 
     async function loadAllObservations(force = false) {
       const sel = getSelected();
-      renderEmptySlots();
       const pending = force ? sel : sel.filter((l) => !state.obsLoaded[l.key]);
       if (!pending.length) return stampUpdated();
 
@@ -3247,7 +3388,7 @@
         e.stopPropagation();
         const wrap = item.closest(".search-ac-wrap");
         const hit = getAcState(wrap).results[Number(item.dataset.acIdx)];
-        if (hit) applySelectedHit(Number(wrap.dataset.slot), hit);
+        if (hit) applySelectedHit(wrap.dataset.slot, hit);
         return;
       }
       if (!e.target.closest?.(".search-ac-wrap") && !e.target.closest?.(".search-scope")) {
