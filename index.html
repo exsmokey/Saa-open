@@ -290,7 +290,7 @@
     /* ================= TABS, COLUMN SWITCHER & GRID ================= */
     .nav-toolbar {
       display: flex;
-      align-items: stretch;
+      align-items: center;
       gap: 8px;
       margin-bottom: 14px;
       position: sticky;
@@ -309,16 +309,24 @@
       padding: 4px;
       gap: 4px;
       box-shadow: var(--shadow);
-      overflow-x: auto;
-      scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
     }
 
-    .location-tabs::-webkit-scrollbar { display: none; }
+    .location-tabs.two-rows {
+      flex-wrap: wrap;
+    }
+
+    .location-tabs.two-rows .tab-btn {
+      flex: 1 0 calc(33.333% - 6px);
+      min-width: 0;
+    }
+
+    .location-tabs.two-rows .add-tab-btn {
+      flex: 0 0 auto;
+    }
 
     .tab-btn {
       flex: 1 0 0;
-      min-width: 88px;
+      min-width: 0;
       background: transparent;
       border: none;
       border-radius: 9px;
@@ -358,8 +366,6 @@
     }
 
     .add-tab-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
-    .add-tab-btn.compact .add-tab-label { display: none; }
-    .add-tab-btn.compact { padding: 6px 9px; }
 
     .cols-switcher {
       display: inline-flex;
@@ -386,8 +392,7 @@
       border: none;
       border-radius: 8px;
       min-width: 32px;
-      height: 100%;
-      padding: 5px 8px;
+      padding: 7px 8px;
       font-size: 0.8rem;
       font-weight: 700;
       color: var(--muted);
@@ -781,20 +786,18 @@
     .quick-city-chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
     .search-feedback { font-size: 0.75rem; color: var(--warm); text-align: left; }
 
-    /* ================= OBSERVATIONS, RADAR & FMI LINK ================= */
-    .obs-bottom-layout {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 16px;
+    /* ================= OBSERVATIONS & RADAR ================= */
+    .radar-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
       margin-top: 18px;
-      align-items: stretch;
     }
 
     @media (max-width: 960px) {
-      .obs-bottom-layout { grid-template-columns: 1fr; gap: 12px; margin-top: 14px; }
+      .radar-card { margin-top: 14px; }
     }
 
-    .radar-card { display: flex; flex-direction: column; gap: 10px; }
     .radar-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .radar-title-wrap h2 { font-size: 1.05rem; font-weight: 800; display: flex; align-items: center; gap: 6px; }
     .radar-subtitle { font-size: 0.74rem; color: var(--muted); margin-top: 1px; }
@@ -815,12 +818,16 @@
     .radar-map-wrap {
       position: relative;
       width: 100%;
-      height: 310px;
+      height: 380px;
       border-radius: 12px;
       overflow: hidden;
       border: 1px solid var(--border);
       background-color: var(--map-bg);
       z-index: 1;
+    }
+
+    @media (max-width: 960px) {
+      .radar-map-wrap { height: 310px; }
     }
 
     #radar-map { width: 100%; height: 100%; z-index: 1; }
@@ -896,62 +903,6 @@
       white-space: nowrap;
       text-shadow: -1px -1px 0 var(--card-bg), 1px -1px 0 var(--card-bg), -1px 1px 0 var(--card-bg), 1px 1px 0 var(--card-bg), 0 1px 3px rgba(0, 0, 0, 0.35);
     }
-
-    .obs-fmi-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      text-decoration: none;
-      color: var(--text);
-      transition: transform 0.14s ease, border-color 0.15s ease;
-    }
-
-    .obs-fmi-card:hover { border-color: var(--accent); transform: translateY(-1px); }
-    .obs-fmi-card:active { transform: scale(0.99); }
-    .obs-fmi-top { display: flex; align-items: flex-start; gap: 12px; }
-
-    .obs-fmi-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background-color: var(--accent-soft);
-      color: var(--accent);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .obs-fmi-text { min-width: 0; }
-    .obs-fmi-title { font-size: 0.98rem; font-weight: 800; line-height: 1.25; }
-    .obs-fmi-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.38; margin-top: 4px; }
-
-    .obs-fmi-bottom {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-
-    .obs-fmi-domain { font-size: 0.74rem; color: var(--muted); }
-
-    .obs-fmi-cta {
-      background-color: var(--surface-2);
-      color: var(--accent);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 12px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      white-space: nowrap;
-      flex-shrink: 0;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .obs-fmi-card:hover .obs-fmi-cta { background-color: var(--accent-soft); border-color: var(--accent); }
 
     .obs-metrics-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
     .obs-metrics-bottom { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
@@ -1170,7 +1121,7 @@
       .badge-kicker { font-size: 0.6rem; }
       .stat-val { font-size: 0.92rem; }
       .badge-sub { font-size: 0.61rem; }
-      .tab-btn { padding: 7px 6px; font-size: 0.76rem; min-width: 78px; }
+      .tab-btn { padding: 7px 6px; font-size: 0.76rem; }
       .add-tab-btn .add-tab-label { display: none; }
       .add-tab-btn { padding: 6px 9px; }
       .card { padding: 13px 10px; }
@@ -1271,41 +1222,37 @@
     <section id="observations-section" class="hidden" aria-label="Säähavainnot">
       <div class="grid" id="obs-grid" data-cols="1"></div>
 
-      <div class="obs-bottom-layout">
-        <article class="card radar-card">
-          <div class="radar-header">
-            <div class="radar-title-wrap">
-              <h2>🌧️ Sadetutka</h2>
-              <p class="radar-subtitle">Ilmatieteen laitoksen sadealueet · viimeiset 2 h</p>
-            </div>
-            <span class="radar-time-pill" id="radar-time-label">Ladataan...</span>
+      <article class="card radar-card">
+        <div class="radar-header">
+          <div class="radar-title-wrap">
+            <h2>🌧️ Sadetutka</h2>
+            <p class="radar-subtitle">Ilmatieteen laitoksen sadealueet · viimeiset 2 h</p>
           </div>
+          <span class="radar-time-pill" id="radar-time-label">Ladataan...</span>
+        </div>
 
-          <div class="radar-map-wrap">
-            <div id="radar-map" role="region" aria-label="Interaktiivinen sadetutkakartta"></div>
+        <div class="radar-map-wrap">
+          <div id="radar-map" role="region" aria-label="Interaktiivinen sadetutkakartta"></div>
+        </div>
+
+        <div class="radar-controls">
+          <button class="radar-btn" id="radar-play-btn" onclick="toggleRadarPlayback()" title="Toista tai keskeytä tutka-animaatio" aria-label="Toista animaatio">▶</button>
+          <button class="radar-btn" onclick="stepRadarFrame(-1)" title="Edellinen kuva" aria-label="Edellinen tutkakuva">‹</button>
+          <input class="radar-slider" id="radar-slider" type="range" min="0" max="0" value="0" oninput="setRadarFrame(Number(this.value))" aria-label="Tutkakuvan aikajana">
+          <button class="radar-btn" onclick="stepRadarFrame(1)" title="Seuraava kuva" aria-label="Seuraava tutkakuva">›</button>
+          <button class="radar-btn" id="radar-map-style-btn" onclick="cycleRadarBaseStyle()" title="Vaihda karttapohja (Kartta / Maasto)" aria-label="Vaihda karttapohja">🗺️</button>
+          <button class="radar-btn" onclick="recenterRadarMap()" title="Keskitä kohteisiin" aria-label="Keskitä kartta">🎯</button>
+        </div>
+
+        <div class="radar-footer">
+          <div class="radar-legend">
+            <span>Heikko</span>
+            <span class="radar-scale-bar" aria-hidden="true"></span>
+            <span>Voimakas</span>
           </div>
-
-          <div class="radar-controls">
-            <button class="radar-btn" id="radar-play-btn" onclick="toggleRadarPlayback()" title="Toista tai keskeytä tutka-animaatio" aria-label="Toista animaatio">▶</button>
-            <button class="radar-btn" onclick="stepRadarFrame(-1)" title="Edellinen kuva" aria-label="Edellinen tutkakuva">‹</button>
-            <input class="radar-slider" id="radar-slider" type="range" min="0" max="0" value="0" oninput="setRadarFrame(Number(this.value))" aria-label="Tutkakuvan aikajana">
-            <button class="radar-btn" onclick="stepRadarFrame(1)" title="Seuraava kuva" aria-label="Seuraava tutkakuva">›</button>
-            <button class="radar-btn" id="radar-map-style-btn" onclick="cycleRadarBaseStyle()" title="Vaihda karttapohja (Kartta / Maasto)" aria-label="Vaihda karttapohja">🗺️</button>
-            <button class="radar-btn" onclick="recenterRadarMap()" title="Keskitä kohteisiin" aria-label="Keskitä kartta">🎯</button>
-          </div>
-
-          <div class="radar-footer">
-            <div class="radar-legend">
-              <span>Heikko</span>
-              <span class="radar-scale-bar" aria-hidden="true"></span>
-              <span>Voimakas</span>
-            </div>
-            <span>Kartta: OpenStreetMap · Tutka: <a href="https://www.ilmatieteenlaitos.fi/avoin-data" target="_blank" rel="noopener noreferrer">Ilmatieteen laitos (WMS)</a></span>
-          </div>
-        </article>
-
-        <div id="obs-fmi-card-container"></div>
-      </div>
+          <span>Kartta: OpenStreetMap · Tutka: <a href="https://www.ilmatieteenlaitos.fi/avoin-data" target="_blank" rel="noopener noreferrer">Ilmatieteen laitos (WMS)</a></span>
+        </div>
+      </article>
     </section>
 
     <footer>
@@ -1509,11 +1456,6 @@
     const toIsoNoMs = (ms) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, "Z");
     const makeGeoCacheKey = (query) => `${state.searchScope}:${query.trim().toLowerCase()}`;
 
-    const slugifyFi = (s) => (s || "")
-      .toLowerCase().trim()
-      .replace(/[äå]/g, "a").replace(/ö/g, "o")
-      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-
     const countryFlag = (code) => /^[A-Za-z]{2}$/.test(code || "")
       ? String.fromCodePoint(...code.toUpperCase().split("").map((c) => 127397 + c.charCodeAt(0)))
       : "📍";
@@ -1558,11 +1500,6 @@
     }
 
     function buildSlotLocation(key, lat, lon, displayName, shortName, city, admin1 = "", municipality = "", countryCode = "FI") {
-      const slugShort = slugifyFi(shortName || city);
-      const slugMuni = slugifyFi(municipality);
-      const fmiPath = countryCode === "FI" && slugMuni && slugMuni !== slugShort
-        ? `${slugMuni}/${slugShort}`
-        : slugShort;
       const bbox = (dx, dy) => `bbox=${(lon - dx).toFixed(3)},${(lat - dy).toFixed(3)},${(lon + dx).toFixed(3)},${(lat + dy).toFixed(3)}`;
       return {
         key, lat, lon,
@@ -1575,10 +1512,7 @@
         stationTitle: `${shortName} (lähin asema)`,
         stationSub: `${lat.toFixed(2)}°N, ${lon.toFixed(2)}°E`,
         fmiQuery: bbox(0.45, 0.30),
-        fmiWideQuery: bbox(1.15, 0.75),
-        fmiPageUrl: fmiPath ? `https://www.ilmatieteenlaitos.fi/saa/${fmiPath}` : "https://www.ilmatieteenlaitos.fi/paikallissaa",
-        fmiCardTitle: `Ilmatieteen laitos – ${shortName}`,
-        fmiCardDesc: `Paikallissää, virallinen säätutka ja varoitukset alueelle ${displayName}.`
+        fmiWideQuery: bbox(1.15, 0.75)
       };
     }
 
@@ -1891,6 +1825,8 @@
       const nav = $("location-tabs");
       if (!nav) return;
       const count = state.slotKeys.length;
+      nav.classList.toggle("two-rows", count > 3);
+
       const tabsHtml = state.slotKeys.map((key, i) => {
         const loc = state.locations[key];
         const active = key === state.activeTab;
@@ -1898,7 +1834,7 @@
       }).join("");
 
       const addHtml = count < MAX_SLOTS
-        ? `<button type="button" class="add-tab-btn ${count >= 4 ? "compact" : ""}" id="add-slot-btn" onclick="addSlot()" title="Lisää paikkakunta (${count}/${MAX_SLOTS})" aria-label="Lisää paikkakunta (${count}/${MAX_SLOTS})"><span aria-hidden="true">+</span><span class="add-tab-label">Lisää</span></button>`
+        ? `<button type="button" class="add-tab-btn" id="add-slot-btn" onclick="addSlot()" title="Lisää paikkakunta (${count}/${MAX_SLOTS})" aria-label="Lisää paikkakunta (${count}/${MAX_SLOTS})"><span aria-hidden="true">+</span><span class="add-tab-label">Lisää</span></button>`
         : "";
 
       nav.innerHTML = tabsHtml + addHtml;
@@ -1933,8 +1869,9 @@
     function applyVisibleCards() {
       const count = state.slotKeys.length;
       const effCols = Math.min(state.cols, count);
+      const showAll = effCols === 3 && count > 3;
       const validRecent = state.recentTabs.filter((k) => state.slotKeys.includes(k));
-      const visible = new Set(validRecent.slice(0, effCols));
+      const visible = showAll ? new Set(state.slotKeys) : new Set(validRecent.slice(0, effCols));
 
       ["weather-grid", "obs-grid"].forEach((id) => $(id)?.setAttribute("data-cols", String(effCols)));
 
@@ -1942,7 +1879,7 @@
         const isVisible = visible.has(k);
         $(`card-${k}`)?.classList.toggle("slot-hidden", !isVisible);
         $(`obs-card-${k}`)?.classList.toggle("slot-hidden", !isVisible);
-        $(`tab-${k}`)?.classList.toggle("in-view", isVisible && k !== state.activeTab && effCols > 1);
+        $(`tab-${k}`)?.classList.toggle("in-view", isVisible && k !== state.activeTab && effCols > 1 && visible.size < count);
       });
 
       const switcher = $("cols-switcher");
@@ -1980,7 +1917,6 @@
       syncSlotLabels();
       renderTabs();
       applyLocationSelection(key, true, true);
-      $(`tab-${key}`)?.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" });
       setTimeout(() => $(`${state.view === "observations" ? "obs-" : ""}card-${key}`)?.querySelector(".search-loc-input")?.focus(), 40);
     }
 
@@ -2091,33 +2027,6 @@
       });
     }
 
-    function renderObsFmiCard(tabKey) {
-      const loc = getLoc(tabKey);
-      const info = loc || {
-        fmiPageUrl: "https://www.ilmatieteenlaitos.fi/paikallissaa",
-        fmiCardTitle: "Ilmatieteen laitos – Paikallissää",
-        fmiCardDesc: "Valitse paikkakunta yltä tai avaa Ilmatieteen laitoksen koko Suomen sää- ja tutkapalvelu."
-      };
-      $("obs-fmi-card-container").innerHTML = `
-        <a class="card obs-fmi-card" href="${info.fmiPageUrl}" target="_blank" rel="noopener noreferrer">
-          <div class="obs-fmi-top">
-            <div class="obs-fmi-icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><path d="M12 12l6.2-6.2"/>
-              </svg>
-            </div>
-            <div class="obs-fmi-text">
-              <div class="obs-fmi-title">${esc(info.fmiCardTitle)}</div>
-              <div class="obs-fmi-desc">${esc(info.fmiCardDesc)}</div>
-            </div>
-          </div>
-          <div class="obs-fmi-bottom">
-            <span class="obs-fmi-domain">ilmatieteenlaitos.fi</span>
-            <span class="obs-fmi-cta">Sää &amp; tutka ↗</span>
-          </div>
-        </a>`;
-    }
-
     function applyLocationSelection(tabKey, persist = true, force = false) {
       if (!state.slotKeys.includes(tabKey)) tabKey = state.slotKeys[0];
       if (!force && state.activeTab === tabKey) return;
@@ -2130,7 +2039,6 @@
       });
       applyVisibleCards();
       updateLocationBadges(tabKey);
-      renderObsFmiCard(tabKey);
       if (persist) saveActiveTab();
     }
 
@@ -2547,7 +2455,6 @@
       updateSubtitle();
 
       if (toObs) {
-        renderObsFmiCard(state.activeTab);
         initRadarMapIfNeeded();
         loadAllObservations(false);
       } else {
@@ -2893,7 +2800,7 @@
       const mapEl = $("radar-map");
       if (!mapEl) return;
       if (typeof L === "undefined") {
-        mapEl.innerHTML = `<div class="status">Karttakirjastoa ei voitu ladata. Avaa tutka Ilmatieteen laitoksen kortista.</div>`;
+        mapEl.innerHTML = `<div class="status">Karttakirjastoa ei voitu ladata. Tarkista verkkoyhteys tai päivitä sivu.</div>`;
         return;
       }
       if (!radar.map) {
