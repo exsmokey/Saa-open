@@ -40,6 +40,8 @@
       --btn-text: #ffffff;
       --warm: #ea6a08;
       --cold: #1261d1;
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.08);
       --shadow: 0 4px 18px -2px rgba(10, 37, 88, 0.06), 0 1px 3px rgba(10, 37, 88, 0.04);
       --card-active-shadow: 0 6px 22px -4px rgba(18, 97, 209, 0.18), 0 1px 3px rgba(10, 37, 88, 0.05);
       --dropdown-shadow: 0 14px 30px -6px rgba(10, 37, 88, 0.18), 0 4px 10px -2px rgba(10, 37, 88, 0.06);
@@ -87,7 +89,7 @@
         linear-gradient(95deg, #020d24 0%, #051c47 34%, #09357e 72%, #114c9e 100%);
     }
 
-    /* ================= BASE & LAYOUT ================= */
+    /* ================= BASE & UTILITIES ================= */
     html { font-size: 24px; scroll-behavior: smooth; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -110,9 +112,38 @@
     }
 
     .hidden { display: none !important; }
+    .svg-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
     .above-zero { color: var(--warm); }
     .below-zero { color: var(--cold); }
     .inline-ico { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    .subtitle,
+    .badge-label,
+    .badge-sub,
+    .tab-btn span,
+    .day-name-line,
+    .ac-name,
+    .ac-sub,
+    .obs-metric-label > span:first-child,
+    .hist-modal-tab {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .updated,
+    .stat-badge,
+    .cols-btn,
+    .now-lead,
+    .temp-pair,
+    .details,
+    .hourly-row,
+    .obs-metric-box,
+    .obs-row,
+    .radar-time-pill,
+    .hist-stat-card {
+      font-variant-numeric: tabular-nums;
+    }
 
     /* ================= HERO HEADER ================= */
     .hero-header {
@@ -165,9 +196,6 @@
       font-weight: 500;
       color: rgba(255, 255, 255, 0.88);
       margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
@@ -177,11 +205,59 @@
       font-weight: 600;
       color: rgba(255, 255, 255, 0.94);
       margin-right: 4px;
-      font-variant-numeric: tabular-nums;
       text-shadow: 0 1px 2px rgba(3, 25, 63, 0.22);
     }
 
-    /* ================= PRIMARY VIEW TABS ================= */
+    /* ================= BUTTONS & PRIMARY TABS ================= */
+    .btn {
+      background-color: var(--accent);
+      color: var(--btn-text);
+      border: none;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:hover { background-color: var(--accent-hover); }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-glass {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      color: #ffffff;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .btn-glass:hover { background: rgba(255, 255, 255, 0.28); }
+
+    .btn-icon {
+      background-color: var(--card-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 9px;
+      min-width: 35px;
+    }
+
+    .btn-icon:hover { background-color: var(--surface-3); }
+
+    @keyframes spinOnce { to { transform: rotate(360deg); } }
+    .spinning svg { animation: spinOnce 0.7s linear infinite; }
+
     .view-nav {
       background-color: var(--card-bg);
       border-bottom: 1px solid var(--border);
@@ -236,70 +312,6 @@
     .view-tab-btn.active { color: var(--accent); }
     .view-tab-btn.active::after { transform: scaleX(1); }
 
-    @media (max-width: 720px) {
-      .view-nav-inner {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        padding: 0 8px;
-        gap: 2px;
-      }
-      .view-tab-btn {
-        padding: 10px 6px;
-        font-size: 0.74rem;
-        gap: 5px;
-      }
-      .view-tab-btn::after { left: 8px; right: 8px; }
-    }
-
-    .btn {
-      background-color: var(--accent);
-      color: var(--btn-text);
-      border: none;
-      border-radius: 10px;
-      padding: 7px 12px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      text-decoration: none;
-      white-space: nowrap;
-      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .btn:hover { background-color: var(--accent-hover); }
-    .btn:active { transform: scale(0.97); }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-
-    .btn-glass {
-      width: 36px;
-      height: 36px;
-      padding: 0;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.34);
-      color: #ffffff;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-    }
-
-    .btn-glass:hover { background: rgba(255, 255, 255, 0.28); }
-
-    .btn-icon {
-      background-color: var(--card-bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 7px 9px;
-      min-width: 35px;
-    }
-
-    .btn-icon:hover { background-color: var(--surface-3); }
-
-    @keyframes spinOnce { to { transform: rotate(360deg); } }
-    .spinning svg { animation: spinOnce 0.7s linear infinite; }
-
     /* ================= WARNINGS & SUMMARY BADGES ================= */
     #warnings-container { margin-bottom: 14px; }
 
@@ -318,6 +330,7 @@
       box-shadow: var(--shadow);
     }
 
+    .warning-banner-content { display: inline-flex; align-items: center; gap: 7px; }
     .warning-banner a { color: inherit; font-weight: 700; text-decoration: underline; white-space: nowrap; }
 
     .badges-bar {
@@ -337,7 +350,6 @@
       border-radius: 14px;
       padding: 10px 14px;
       color: var(--text);
-      font-variant-numeric: tabular-nums;
       cursor: pointer;
       user-select: none;
       text-align: left;
@@ -356,9 +368,6 @@
       font-weight: 800;
       color: var(--text);
       line-height: 1.2;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
       min-width: 0;
     }
 
@@ -393,16 +402,7 @@
     .badge-kicker { font-size: 0.58rem; font-weight: 600; color: var(--muted); line-height: 1.15; }
     .stat-val { font-weight: 800; font-size: 0.98rem; line-height: 1.16; margin-top: 2px; white-space: nowrap; letter-spacing: -0.02em; }
     .stat-val.accent-val { color: var(--accent); }
-
-    .badge-sub {
-      font-size: 0.58rem;
-      color: var(--muted);
-      line-height: 1.2;
-      margin-top: 2px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
+    .badge-sub { font-size: 0.58rem; color: var(--muted); line-height: 1.2; margin-top: 2px; }
 
     /* ================= TABS, COLUMN SWITCHER & GRID ================= */
     .nav-toolbar {
@@ -457,7 +457,6 @@
       transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
-    .tab-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .tab-btn:hover:not(.active) { background-color: var(--surface-2); border-color: var(--accent); color: var(--text); }
     .tab-btn.in-view:not(.active) { background-color: var(--accent-soft); border-color: transparent; color: var(--accent); }
     .tab-btn.active { background-color: var(--accent); border-color: var(--accent); color: var(--btn-text); }
@@ -485,20 +484,8 @@
     }
 
     .add-tab-btn:hover { background: var(--accent-soft); opacity: 1; }
-
-    .cols-switcher {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .cols-label {
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--text-secondary);
-      white-space: nowrap;
-    }
+    .cols-switcher { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .cols-label { font-size: 0.74rem; font-weight: 700; color: var(--text-secondary); white-space: nowrap; }
 
     .cols-group {
       display: inline-flex;
@@ -520,7 +507,6 @@
       font-weight: 700;
       color: var(--muted);
       cursor: pointer;
-      font-variant-numeric: tabular-nums;
       transition: background-color 0.15s ease, color 0.15s ease;
     }
 
@@ -537,35 +523,8 @@
     }
 
     .grid .card.slot-hidden { display: none; }
-    .grid[data-cols="1"] { grid-template-columns: minmax(0, 760px); justify-content: center; }
     .grid[data-cols="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: stretch; }
     .grid[data-cols="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); justify-content: stretch; }
-
-    @media (max-width: 1120px) and (min-width: 721px) {
-      .grid[data-cols="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-
-    @media (max-width: 980px) and (min-width: 721px) {
-      .grid[data-cols="2"], .grid[data-cols="3"] { gap: 12px; }
-      .grid[data-cols="2"] .card, .grid[data-cols="3"] .card { padding: 13px 11px; }
-      .grid[data-cols="2"] .day-row, .grid[data-cols="3"] .day-row {
-        grid-template-columns: 1fr 1.5rem auto 4.6rem 0.7rem;
-        gap: 5px;
-        padding: 8px 3px;
-      }
-    }
-
-    @media (max-width: 880px) { .cols-label { display: none; } }
-
-    @media (max-width: 720px) {
-      .cols-switcher { display: none; }
-      .location-tabs:not(.multi-row) .tab-btn { flex: 1 0 0; }
-      .tab-btn.in-view:not(.active) { background: var(--card-bg); border-color: var(--border); color: var(--text-secondary); }
-      .grid[data-cols="1"],
-      .grid[data-cols="2"],
-      .grid[data-cols="3"] { grid-template-columns: 1fr; }
-      .grid .card:not(.selected-loc-card) { display: none; }
-    }
 
     .card {
       background: var(--card-bg);
@@ -574,11 +533,6 @@
       padding: 16px;
       box-shadow: var(--shadow);
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    @media (min-width: 721px) {
-      #obs-grid .card { cursor: pointer; }
-      .card.selected-loc-card { border-color: var(--accent); box-shadow: var(--card-active-shadow); }
     }
 
     .card-header {
@@ -625,9 +579,8 @@
 
     .slot-tool-btn.clear-btn { padding: 4px 7px; }
     .slot-tool-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-    .slot-tool-btn.clear-btn:hover { border-color: #dc2626; color: #dc2626; background: rgba(220, 38, 38, 0.08); }
+    .slot-tool-btn.clear-btn:hover { border-color: var(--danger); color: var(--danger); background: var(--danger-soft); }
 
-    /* Full-width "Nyt" strip */
     .card-now-strip {
       display: flex;
       align-items: center;
@@ -638,25 +591,10 @@
       margin-bottom: 10px;
     }
 
-    .now-lead {
-      display: inline-flex;
-      align-items: baseline;
-      gap: 5px;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
+    .now-lead { display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; }
     .now-label { font-size: 0.88rem; font-weight: 700; color: var(--text); }
     .now-temp { font-size: 1.18rem; font-weight: 800; letter-spacing: -0.02em; }
-
-    .now-details {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      font-size: 0.76rem;
-      line-height: 1.3;
-    }
-
+    .now-details { display: flex; flex-direction: column; min-width: 0; font-size: 0.76rem; line-height: 1.3; }
     .now-wind { font-weight: 700; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 4px; }
 
     /* ================= FORECAST ROWS & HOURLY ACCORDION ================= */
@@ -679,7 +617,7 @@
 
     .day-row:hover, .day-wrapper.open .day-row { background-color: var(--surface-2); }
     .day-wrapper.open .day-row { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-    .day-name-line { font-weight: 700; color: var(--text); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .day-name-line { font-weight: 700; color: var(--text); line-height: 1.2; }
     .day-name-line .day-sub { font-weight: 500; color: var(--muted); font-size: 0.74rem; margin-left: 3px; }
     .weather-icon-box { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; }
 
@@ -688,7 +626,6 @@
       align-items: baseline;
       justify-content: flex-end;
       gap: 3px;
-      font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
 
@@ -702,7 +639,6 @@
       align-items: flex-end;
       font-size: 0.7rem;
       color: var(--muted);
-      font-variant-numeric: tabular-nums;
       line-height: 1.32;
       white-space: nowrap;
     }
@@ -719,7 +655,7 @@
       display: none;
       background-color: var(--surface-2);
       border-top: 1px solid var(--border);
-      padding: 10px 8px 10px;
+      padding: 10px 8px;
       margin-bottom: 6px;
       border-radius: 0 0 10px 10px;
     }
@@ -753,7 +689,6 @@
       padding: 5px 4px;
       border-bottom: 1px solid var(--border);
       font-size: 0.78rem;
-      font-variant-numeric: tabular-nums;
     }
 
     .hourly-row:last-child { border-bottom: none; }
@@ -805,7 +740,8 @@
       width: 100%;
     }
 
-    .search-empty-box .search-scope { max-width: 340px; }
+    .search-empty-box .search-scope,
+    .search-empty-box .search-ac-wrap { max-width: 340px; }
     .slot-search-drawer .search-scope { background: var(--card-bg); }
 
     .scope-btn {
@@ -826,7 +762,6 @@
     .scope-btn.active { background: var(--accent); color: var(--btn-text); }
 
     .search-ac-wrap { position: relative; width: 100%; }
-    .search-empty-box .search-ac-wrap { max-width: 340px; }
     .search-loc-form { display: flex; gap: 6px; width: 100%; }
 
     .ac-list {
@@ -863,8 +798,8 @@
     .ac-item:hover, .ac-item.active { background: var(--accent-soft); }
     .ac-flag { font-size: 0.95rem; line-height: 1; flex-shrink: 0; width: 1.2rem; text-align: center; }
     .ac-text { min-width: 0; flex: 1; }
-    .ac-name { font-size: 0.78rem; font-weight: 700; line-height: 1.22; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .ac-sub { font-size: 0.66rem; color: var(--muted); line-height: 1.25; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ac-name { font-size: 0.78rem; font-weight: 700; line-height: 1.22; }
+    .ac-sub { font-size: 0.66rem; color: var(--muted); line-height: 1.25; margin-top: 1px; }
     .ac-status { padding: 9px 10px; font-size: 0.74rem; color: var(--muted); text-align: center; }
 
     .slot-search-drawer {
@@ -890,7 +825,7 @@
     .slot-drawer-actions { display: flex; align-items: center; gap: 6px; }
     .link-btn { background: none; border: none; padding: 0; font-size: 0.7rem; font-weight: 700; color: var(--muted); cursor: pointer; }
     .link-btn:hover { color: var(--accent); text-decoration: underline; }
-    .link-btn.danger:hover { color: #dc2626; }
+    .link-btn.danger:hover { color: var(--danger); }
 
     .search-loc-input {
       flex: 1;
@@ -924,7 +859,7 @@
 
     .slot-search-drawer .quick-city-chip { background: var(--card-bg); }
     .quick-city-chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-    .search-feedback { font-size: 0.73rem; color: #dc2626; text-align: left; }
+    .search-feedback { font-size: 0.73rem; color: var(--danger); text-align: left; }
 
     /* ================= OBSERVATIONS & RADAR ================= */
     .obs-metrics-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
@@ -935,7 +870,6 @@
       border: 1px solid transparent;
       border-radius: 11px;
       padding: 9px 11px;
-      font-variant-numeric: tabular-nums;
       min-width: 0;
     }
 
@@ -956,9 +890,9 @@
       min-width: 0;
     }
 
-    .obs-metric-label > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .hist-link-hint { font-size: 0.6rem; font-weight: 700; color: var(--accent); opacity: 0.9; flex-shrink: 0; }
     .obs-metric-val { font-size: 0.96rem; font-weight: 800; margin-top: 3px; display: flex; align-items: center; gap: 4px; }
+    .obs-temp { font-weight: 700; }
 
     .obs-table-header, .obs-row {
       display: grid;
@@ -969,16 +903,11 @@
     }
 
     .obs-table-header { padding: 6px 4px; font-size: 0.68rem; font-weight: 700; color: var(--text-secondary); }
-    .obs-row { padding: 6px 4px; font-size: 0.74rem; font-variant-numeric: tabular-nums; align-items: center; }
+    .obs-row { padding: 6px 4px; font-size: 0.74rem; align-items: center; }
     .obs-row:last-child { border-bottom: none; }
     .obs-table-header span:first-child, .obs-row span:first-child { text-align: left; font-weight: 700; color: var(--text-secondary); }
 
-    .radar-card {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
+    .radar-card { display: flex; flex-direction: column; gap: 10px; }
     .radar-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .radar-title-wrap h2 { font-size: 0.98rem; font-weight: 800; display: flex; align-items: center; gap: 7px; }
     .radar-title-wrap h2 svg { color: var(--accent); }
@@ -991,7 +920,6 @@
       padding: 4px 11px;
       font-size: 0.7rem;
       font-weight: 700;
-      font-variant-numeric: tabular-nums;
       white-space: nowrap;
       flex-shrink: 0;
     }
@@ -1006,8 +934,6 @@
       background-color: var(--map-bg);
       z-index: 1;
     }
-
-    @media (max-width: 960px) { .radar-map-wrap { height: clamp(320px, 56vh, 480px); } }
 
     #radar-map { width: 100%; height: 100%; z-index: 1; }
     .leaflet-container img.leaflet-tile { max-width: none !important; max-height: none !important; }
@@ -1087,12 +1013,11 @@
       box-shadow: 0 1px 4px rgba(4, 25, 63, 0.18);
     }
 
-    :root[data-theme="dark"] .radar-label {
-      background: rgba(12, 27, 54, 0.92);
-    }
+    :root[data-theme="dark"] .radar-label { background: rgba(12, 27, 54, 0.92); }
 
     .status { padding: 26px 12px; text-align: center; color: var(--muted); font-size: 0.84rem; }
-    .error { color: #dc2626; }
+    .status-compact { padding: 10px; }
+    .error { color: var(--danger); }
 
     /* ================= MODALS & FOOTER ================= */
     .modal-backdrop {
@@ -1146,9 +1071,6 @@
       padding: 5px 8px;
       border-radius: 8px;
       cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
       transition: background-color 0.15s ease, color 0.15s ease;
     }
 
@@ -1156,14 +1078,7 @@
     .hist-modal-tab.active { background: var(--accent); color: var(--btn-text); }
 
     .hist-stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
-
-    .hist-stat-card {
-      background: var(--surface-2);
-      border-radius: 11px;
-      padding: 8px 10px;
-      font-variant-numeric: tabular-nums;
-    }
-
+    .hist-stat-card { background: var(--surface-2); border-radius: 11px; padding: 8px 10px; }
     .hist-stat-label { font-size: 0.68rem; color: var(--muted); display: block; }
     .hist-stat-value { font-size: 0.96rem; font-weight: 800; margin-top: 2px; display: block; }
     .hist-stat-sub { font-size: 0.66rem; color: var(--muted); display: block; margin-top: 1px; }
@@ -1243,6 +1158,50 @@
 
     .btn-install-bottom:hover { border-color: var(--accent); background-color: var(--accent-soft); color: var(--accent); }
 
+    /* ================= RESPONSIVE ================= */
+    @media (min-width: 721px) {
+      #obs-grid .card { cursor: pointer; }
+      .card.selected-loc-card { border-color: var(--accent); box-shadow: var(--card-active-shadow); }
+    }
+
+    @media (max-width: 1120px) and (min-width: 721px) {
+      .grid[data-cols="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 980px) and (min-width: 721px) {
+      .grid[data-cols="2"], .grid[data-cols="3"] { gap: 12px; }
+      .grid[data-cols="2"] .card, .grid[data-cols="3"] .card { padding: 13px 11px; }
+      .grid[data-cols="2"] .day-row, .grid[data-cols="3"] .day-row {
+        grid-template-columns: 1fr 1.5rem auto 4.6rem 0.7rem;
+        gap: 5px;
+        padding: 8px 3px;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .radar-map-wrap { height: clamp(320px, 56vh, 480px); }
+    }
+
+    @media (max-width: 880px) {
+      .cols-label { display: none; }
+    }
+
+    @media (max-width: 720px) {
+      .view-nav-inner {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        padding: 0 8px;
+        gap: 2px;
+      }
+      .view-tab-btn { padding: 10px 6px; font-size: 0.74rem; gap: 5px; }
+      .view-tab-btn::after { left: 8px; right: 8px; }
+      .cols-switcher { display: none; }
+      .location-tabs:not(.multi-row) .tab-btn { flex: 1 0 0; }
+      .tab-btn.in-view:not(.active) { background: var(--card-bg); border-color: var(--border); color: var(--text-secondary); }
+      .grid[data-cols] { grid-template-columns: 1fr; }
+      .grid .card:not(.selected-loc-card) { display: none; }
+    }
+
     @media (max-width: 520px) {
       html { font-size: 22px; }
       .hero-header { padding: calc(11px + env(safe-area-inset-top, 0px)) 12px 11px; }
@@ -1290,22 +1249,36 @@
   </style>
 </head>
 <body>
+  <svg class="svg-sprite" aria-hidden="true">
+    <defs>
+      <symbol id="ico-radar" viewBox="0 0 24 24">
+        <path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/>
+        <path d="M8 19v2M12 17v4M16 19v2"/>
+      </symbol>
+      <symbol id="ico-map" viewBox="0 0 24 24">
+        <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/>
+        <line x1="9" y1="3" x2="9" y2="18"/>
+        <line x1="15" y1="6" x2="15" y2="21"/>
+      </symbol>
+    </defs>
+  </svg>
+
   <header class="hero-header">
     <div class="header-inner">
       <div class="brand-group">
         <img class="app-logo" alt="POUTA-logo" width="44" height="44">
         <div class="title-block">
-          <h1 id="page-title">POUTA</h1>
-          <p class="subtitle" id="page-subtitle">Selkeä sää yhdellä vilkaisulla</p>
+          <h1>POUTA</h1>
+          <p class="subtitle">Selkeä sää yhdellä vilkaisulla</p>
         </div>
       </div>
       <div class="header-actions">
         <span class="updated" id="updated-time">Valitse paikka</span>
-        <button class="btn btn-glass" id="theme-btn" onclick="toggleTheme()" title="Vaihda vaalea / tumma teema" aria-label="Vaihda teema">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg>
+        <button type="button" class="btn btn-glass" onclick="toggleTheme()" title="Vaihda vaalea / tumma teema" aria-label="Vaihda teema">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg>
         </button>
-        <button class="btn btn-glass" id="refresh-btn" onclick="refreshCurrentView()" title="Päivitä tiedot" aria-label="Päivitä tiedot">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+        <button type="button" class="btn btn-glass" id="refresh-btn" onclick="refreshCurrentView()" title="Päivitä tiedot" aria-label="Päivitä tiedot">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
         </button>
       </div>
     </div>
@@ -1314,15 +1287,15 @@
   <nav class="view-nav" aria-label="Näkymävalinta">
     <div class="view-nav-inner" role="tablist">
       <button type="button" class="view-tab-btn active" role="tab" aria-selected="true" data-view="forecast" onclick="setView('forecast')">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         <span>Ennuste</span>
       </button>
       <button type="button" class="view-tab-btn" role="tab" aria-selected="false" data-view="observations" onclick="setView('observations')">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>
         <span>Havainnot</span>
       </button>
       <button type="button" class="view-tab-btn" role="tab" aria-selected="false" data-view="radar" onclick="setView('radar')">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="M8 19v2M12 17v4M16 19v2"/></svg>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ico-radar"/></svg>
         <span>Sadetutka</span>
       </button>
     </div>
@@ -1394,7 +1367,7 @@
         <div class="radar-header">
           <div class="radar-title-wrap">
             <h2>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="M8 19v2M12 17v4M16 19v2"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ico-radar"/></svg>
               <span>Sadetutka</span>
             </h2>
             <p class="radar-subtitle">Ilmatieteen laitoksen sadealueet · viimeiset 2 h</p>
@@ -1407,15 +1380,15 @@
         </div>
 
         <div class="radar-controls">
-          <button class="radar-btn" id="radar-play-btn" onclick="toggleRadarPlayback()" title="Toista tai keskeytä tutka-animaatio" aria-label="Toista animaatio">▶</button>
-          <button class="radar-btn" onclick="stepRadarFrame(-1)" title="Edellinen kuva" aria-label="Edellinen tutkakuva">‹</button>
+          <button type="button" class="radar-btn" id="radar-play-btn" onclick="toggleRadarPlayback()" title="Toista tai keskeytä tutka-animaatio" aria-label="Toista animaatio">▶</button>
+          <button type="button" class="radar-btn" onclick="stepRadarFrame(-1)" title="Edellinen kuva" aria-label="Edellinen tutkakuva">‹</button>
           <input class="radar-slider" id="radar-slider" type="range" min="0" max="0" value="0" oninput="setRadarFrame(Number(this.value))" aria-label="Tutkakuvan aikajana">
-          <button class="radar-btn" onclick="stepRadarFrame(1)" title="Seuraava kuva" aria-label="Seuraava tutkakuva">›</button>
-          <button class="radar-btn" id="radar-map-style-btn" onclick="cycleRadarBaseStyle()" title="Vaihda karttapohja (Kartta / Maasto)" aria-label="Vaihda karttapohja">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+          <button type="button" class="radar-btn" onclick="stepRadarFrame(1)" title="Seuraava kuva" aria-label="Seuraava tutkakuva">›</button>
+          <button type="button" class="radar-btn" id="radar-map-style-btn" onclick="cycleRadarBaseStyle()" title="Vaihda karttapohja (Kartta / Maasto)" aria-label="Vaihda karttapohja">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ico-map"/></svg>
           </button>
-          <button class="radar-btn" onclick="recenterRadarMap()" title="Keskitä kohteisiin" aria-label="Keskitä kartta">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
+          <button type="button" class="radar-btn" onclick="recenterRadarMap()" title="Keskitä kohteisiin" aria-label="Keskitä kartta">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
           </button>
         </div>
 
@@ -1435,8 +1408,8 @@
     </footer>
 
     <div class="forecast-install-bar" id="forecast-install-section">
-      <button class="btn btn-install-bottom" id="install-app-btn" onclick="triggerPwaInstall()">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <button type="button" class="btn btn-install-bottom" onclick="triggerPwaInstall()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         <span id="install-btn-text">Asenna POUTA kotinäytölle</span>
       </button>
     </div>
@@ -1450,17 +1423,17 @@
           <h3 id="fc-modal-title">10 vrk ennustegraafi</h3>
           <p class="hist-modal-sub" id="fc-modal-sub">MET Norway / Open-Meteo</p>
         </div>
-        <button class="btn btn-icon" onclick="closeModal('forecast-chart-modal')" aria-label="Sulje">✕</button>
+        <button type="button" class="btn btn-icon" onclick="closeModal('forecast-chart-modal')" aria-label="Sulje">✕</button>
       </div>
       <div class="hist-modal-tabs" id="fc-modal-metric-tabs" aria-label="Valitse suure">
-        <button class="hist-modal-tab" data-metric="temp" onclick="openForecastChartModal(state.fcChartLocKey, 'temp')">Lämpötila</button>
-        <button class="hist-modal-tab" data-metric="rain" onclick="openForecastChartModal(state.fcChartLocKey, 'rain')">Sademäärä</button>
+        <button type="button" class="hist-modal-tab" data-metric="temp" onclick="openForecastChartModal(state.fcChartLocKey, 'temp')">Lämpötila</button>
+        <button type="button" class="hist-modal-tab" data-metric="rain" onclick="openForecastChartModal(state.fcChartLocKey, 'rain')">Sademäärä</button>
       </div>
       <div class="hist-modal-tabs" id="fc-modal-loc-tabs" aria-label="Valitse paikkakunta"></div>
       <div id="fc-modal-body"><div class="status">Ladataan ennustegraafia...</div></div>
       <div class="hist-modal-footer">
         <span>Ennustedata: MET Norway / Open-Meteo.com</span>
-        <button class="btn" onclick="closeModal('forecast-chart-modal')">Sulje</button>
+        <button type="button" class="btn" onclick="closeModal('forecast-chart-modal')">Sulje</button>
       </div>
     </div>
   </div>
@@ -1473,20 +1446,20 @@
           <h3 id="obs-modal-title">Havaintotilasto</h3>
           <p class="hist-modal-sub" id="obs-modal-sub">Ilmatieteen laitoksen havaintohistoria</p>
         </div>
-        <button class="btn btn-icon" onclick="closeModal('obs-history-modal')" aria-label="Sulje">✕</button>
+        <button type="button" class="btn btn-icon" onclick="closeModal('obs-history-modal')" aria-label="Sulje">✕</button>
       </div>
       <div class="hist-modal-tabs" id="obs-modal-metric-tabs" aria-label="Valitse suure">
-        <button class="hist-modal-tab" data-metric="temp" onclick="openObsHistoryModal(state.histLocKey, 'temp')">Lämpö</button>
-        <button class="hist-modal-tab" data-metric="wind" onclick="openObsHistoryModal(state.histLocKey, 'wind')">Tuuli</button>
-        <button class="hist-modal-tab" data-metric="rain" onclick="openObsHistoryModal(state.histLocKey, 'rain')">Sade</button>
-        <button class="hist-modal-tab" data-metric="snow" onclick="openObsHistoryModal(state.histLocKey, 'snow')">Lumi</button>
-        <button class="hist-modal-tab" data-metric="humidity" onclick="openObsHistoryModal(state.histLocKey, 'humidity')">Kosteus</button>
+        <button type="button" class="hist-modal-tab" data-metric="temp" onclick="openObsHistoryModal(state.histLocKey, 'temp')">Lämpö</button>
+        <button type="button" class="hist-modal-tab" data-metric="wind" onclick="openObsHistoryModal(state.histLocKey, 'wind')">Tuuli</button>
+        <button type="button" class="hist-modal-tab" data-metric="rain" onclick="openObsHistoryModal(state.histLocKey, 'rain')">Sade</button>
+        <button type="button" class="hist-modal-tab" data-metric="snow" onclick="openObsHistoryModal(state.histLocKey, 'snow')">Lumi</button>
+        <button type="button" class="hist-modal-tab" data-metric="humidity" onclick="openObsHistoryModal(state.histLocKey, 'humidity')">Kosteus</button>
       </div>
       <div class="hist-modal-tabs" id="obs-modal-loc-tabs" aria-label="Valitse paikkakunta"></div>
       <div id="obs-modal-body"><div class="status">Haetaan havaintotilastoja...</div></div>
       <div class="hist-modal-footer">
         <span>Havaintodata: Ilmatieteen laitos (avoin data)</span>
-        <button class="btn" onclick="closeModal('obs-history-modal')">Sulje</button>
+        <button type="button" class="btn" onclick="closeModal('obs-history-modal')">Sulje</button>
       </div>
     </div>
   </div>
@@ -1507,7 +1480,7 @@
         <p><strong>Android (Chrome):</strong> Napauta oikean yläkulman <strong>⋮</strong>-valikkoa ja valitse <strong>”Lisää aloitusnäyttöön”</strong> tai <strong>”Asenna sovellus”</strong>.</p>
         <p><strong>Tietokone (Chrome / Edge):</strong> Klikkaa osoitepalkin oikean reunan asennuskuvaketta tai valitse <strong>⋮ → Tallenna ja jaa → Asenna sivu sovelluksena</strong>.</p>
       </div>
-      <button class="btn" onclick="closeModal('install-modal')">Selvä</button>
+      <button type="button" class="btn" onclick="closeModal('install-modal')">Selvä</button>
     </div>
   </div>
 
@@ -1547,12 +1520,20 @@
       snow_aws: "lumi",
       rh: "kosteus"
     };
+    const OBS_METRIC_META = {
+      temp: ["Lämpötila", "10 vrk", "vuorokauden lämpötila (°C)", "tempAvg"],
+      wind: ["Tuuli", "10 vrk", "keskituuli ja puuskat (m/s)", "windAvg"],
+      rain: ["Sademäärä", "30 vrk", "vuorokauden sadekertymä (mm)", "rain"],
+      snow: ["Lumensyvyys", "30 vrk", "päivittäinen lumensyvyys (cm)", "snow"],
+      humidity: ["Ilmankosteus", "30 vrk", "suhteellinen kosteus (%)", "rhAvg"]
+    };
     const CHART_DIM = { W: 560, H: 205, padL: 44, padR: 16, padT: 18, padB: 28 };
     const DAY_MS = 86400000;
 
     const FMT = {
       timeLocal: new Intl.DateTimeFormat("fi-FI", { hour: "2-digit", minute: "2-digit" }),
       timeHel: new Intl.DateTimeFormat("fi-FI", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Helsinki" }),
+      hourHel: new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Europe/Helsinki" }),
       dateKeyHel: new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Helsinki" }),
       dateShortHel: new Intl.DateTimeFormat("fi-FI", { timeZone: "Europe/Helsinki", day: "numeric", month: "numeric" })
     };
@@ -1576,15 +1557,15 @@
     };
 
     const ICO = {
-      pin: `<svg class="inline-ico tab-pin" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`,
-      search: `<svg class="inline-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
-      searchLg: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
-      sunSm: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor" fill-opacity="0.3"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>`,
-      drop: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7C12 2.7 6 9.5 6 14a6 6 0 0 0 12 0c0-4.5-6-11.3-6-11.3Z"/></svg>`,
-      snow: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 2v20M4.9 6l14.2 12M19.1 6 4.9 18"/></svg>`,
-      map: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>`,
-      topo: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>`,
-      warn: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`
+      pin: `<svg class="inline-ico tab-pin" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`,
+      search: `<svg class="inline-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+      searchLg: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+      sunSm: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor" fill-opacity="0.3"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>`,
+      drop: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.7C12 2.7 6 9.5 6 14a6 6 0 0 0 12 0c0-4.5-6-11.3-6-11.3Z"/></svg>`,
+      snow: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M4.9 6l14.2 12M19.1 6 4.9 18"/></svg>`,
+      map: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ico-map"/></svg>`,
+      topo: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>`,
+      warn: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`
     };
 
     const state = {
@@ -1620,6 +1601,7 @@
     };
 
     const acMap = new WeakMap();
+    let warningsSeq = 0;
 
     /* ================= UTILITIES ================= */
     const $ = (id) => document.getElementById(id);
@@ -1638,6 +1620,7 @@
       .replace(/"/g, "&quot;");
 
     const fmtDec = (v, d = 1) => v.toFixed(d).replace(".", ",");
+    const fmtTickNum = (v) => (Number.isInteger(v) ? String(v) : fmtDec(v));
     const fmtTime = (input, hel = false) => (hel ? FMT.timeHel : FMT.timeLocal).format(new Date(input)).replace(".", ":");
     const fmtTemp = (v) => {
       const r = Math.round(v) || 0;
@@ -1650,8 +1633,14 @@
       return r > 0 ? `+${s} °C` : `${s} °C`;
     };
     const fmtMm = (v) => `${fmtDec(isNum(v) ? v : 0, 1)} mm`;
+    const tempClass = (v) => (isNum(v) && v > 0 ? "above-zero" : "below-zero");
     const toIsoNoMs = (ms) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, "Z");
     const makeGeoCacheKey = (query) => `${state.searchScope}:${query.trim().toLowerCase()}`;
+    const avgBy = (arr, fn, dec = 1) => {
+      if (!arr.length) return null;
+      const mean = arr.reduce((s, x) => s + fn(x), 0) / arr.length;
+      return dec ? round1(mean) : Math.round(mean);
+    };
 
     const countryFlag = (code) => /^[A-Za-z]{2}$/.test(code || "")
       ? String.fromCodePoint(...code.toUpperCase().split("").map((c) => 127397 + c.charCodeAt(0)))
@@ -1666,8 +1655,14 @@
     }
 
     const slotNumber = (key) => Math.max(0, state.slotKeys.indexOf(key)) + 1;
+    const slotRemoveLabel = () => (state.slotKeys.length > 1 ? "Poista paikka" : "Tyhjennä paikka");
     const getSelected = () => state.slotKeys.map((k) => state.locations[k]).filter(Boolean);
     const getLoc = (key) => state.locations[key] || null;
+    const activeSlotCard = (key) => $(`${state.view === "observations" ? "obs-" : ""}card-${key}`);
+    const coordsText = (loc, d = 3) => `${loc.lat.toFixed(d)}°N, ${loc.lon.toFixed(d)}°E`;
+    const searchPlaceholder = () => (state.searchScope === "fi"
+      ? "Esim. Helsinki, Tampere, Oulu..."
+      : "Esim. Helsinki, Tukholma, Tokio...");
     const closeModal = (id) => $(id)?.classList.add("hidden");
 
     function formatGeoHit(hit) {
@@ -1821,7 +1816,10 @@
       const onlyFi = state.searchScope === "fi";
       const count = onlyFi ? 12 : 8;
       const scopeParam = onlyFi ? "&countryCode=FI" : "";
-      const res = await fetch(`${GEO_API_URL}?name=${encodeURIComponent(query)}&count=${count}&language=fi&format=json${scopeParam}`, { signal, cache: "no-store" });
+      const res = await fetch(
+        `${GEO_API_URL}?name=${encodeURIComponent(query)}&count=${count}&language=fi&format=json${scopeParam}`,
+        { signal, cache: "no-store" }
+      );
       if (!res.ok) throw new Error();
       const { results = [] } = await res.json();
       const list = onlyFi ? results.filter((r) => r.country_code === "FI") : results;
@@ -1840,7 +1838,7 @@
         b.setAttribute("aria-pressed", String(active));
       });
 
-      const emptyPh = next === "fi" ? "Esim. Helsinki, Tampere, Oulu..." : "Esim. Helsinki, Tukholma, Tokio...";
+      const emptyPh = searchPlaceholder();
       document.querySelectorAll(".search-empty-box .search-loc-input").forEach((inp) => { inp.placeholder = emptyPh; });
 
       const container = triggerEl?.closest(".search-empty-box, .slot-search-drawer");
@@ -1967,7 +1965,7 @@
       [["weather-grid", `card-${key}`], ["obs-grid", `obs-card-${key}`]].forEach(([gridId, cardId]) => {
         if ($(cardId)) return;
         const sec = document.createElement("section");
-        sec.className = `card loc-${key}`;
+        sec.className = "card";
         sec.id = cardId;
         sec.onclick = () => selectLocationTab(key);
         $(gridId).appendChild(sec);
@@ -1987,7 +1985,7 @@
         const inner = loc
           ? `${ICO.pin}<span>${esc(loc.shortName)}</span>`
           : `${ICO.search}<span>Paikka ${i + 1}</span>`;
-        return `<button class="tab-btn ${active ? "active" : ""}" data-tab="${key}" id="tab-${key}" onclick="selectLocationTab('${key}')">${inner}</button>`;
+        return `<button type="button" class="tab-btn ${active ? "active" : ""}" data-tab="${key}" id="tab-${key}" onclick="selectLocationTab('${key}')">${inner}</button>`;
       }).join("");
 
       const fullRow = isMultiRow && count % 3 === 0 ? " full-row" : "";
@@ -2001,7 +1999,7 @@
 
     function syncSlotLabels() {
       const canRemove = state.slotKeys.length > 1;
-      const actionLabel = canRemove ? "Poista paikka" : "Tyhjennä paikka";
+      const actionLabel = slotRemoveLabel();
       state.slotKeys.forEach((key, i) => {
         const num = i + 1;
         [`card-${key}`, `obs-card-${key}`].forEach((id) => {
@@ -2049,7 +2047,9 @@
         b.disabled = disabled;
         b.classList.toggle("active", active);
         b.setAttribute("aria-pressed", String(active));
-        b.title = disabled ? `Lisää vähintään ${c} paikkaa` : c === 1 ? "Näytä 1 paikka kerrallaan" : `Näytä ${c} paikkaa rinnakkain`;
+        b.title = disabled
+          ? `Lisää vähintään ${c} paikkaa`
+          : c === 1 ? "Näytä 1 paikka kerrallaan" : `Näytä ${c} paikkaa rinnakkain`;
       });
     }
 
@@ -2075,7 +2075,7 @@
       syncSlotLabels();
       renderTabs();
       applyLocationSelection(key, true, true);
-      setTimeout(() => $(`${state.view === "observations" ? "obs-" : ""}card-${key}`)?.querySelector(".search-loc-input")?.focus(), 40);
+      setTimeout(() => activeSlotCard(key)?.querySelector(".search-loc-input")?.focus(), 40);
     }
 
     function getQuickCities(excludeKey) {
@@ -2108,7 +2108,7 @@
     };
 
     const buildSlotTools = (loc) => {
-      const label = state.slotKeys.length > 1 ? "Poista paikka" : "Tyhjennä paikka";
+      const label = slotRemoveLabel();
       return `
         <span class="slot-tools" onclick="event.stopPropagation()">
           <button type="button" class="slot-tool-btn" onclick="toggleSlotDrawer('${loc.key}')" title="Vaihda paikkakunta">Vaihda</button>
@@ -2116,21 +2116,18 @@
         </span>`;
     };
 
-    const buildSlotDrawer = (loc) => {
-      const label = state.slotKeys.length > 1 ? "Poista paikka" : "Tyhjennä paikka";
-      return `
-        <div class="slot-search-drawer ${state.editingSlots[loc.key] ? "" : "hidden"}" data-drawer="${loc.key}" onclick="event.stopPropagation()">
-          <div class="slot-drawer-top">
-            <span data-drawer-heading>Vaihda paikka ${slotNumber(loc.key)}</span>
-            <div class="slot-drawer-actions">
-              <button type="button" class="link-btn danger" data-drawer-remove onclick="removeOrClearSlot('${loc.key}')">${label}</button>
-              <span>·</span>
-              <button type="button" class="link-btn" onclick="toggleSlotDrawer('${loc.key}',false)">Sulje</button>
-            </div>
+    const buildSlotDrawer = (loc) => `
+      <div class="slot-search-drawer ${state.editingSlots[loc.key] ? "" : "hidden"}" data-drawer="${loc.key}" onclick="event.stopPropagation()">
+        <div class="slot-drawer-top">
+          <span data-drawer-heading>Vaihda paikka ${slotNumber(loc.key)}</span>
+          <div class="slot-drawer-actions">
+            <button type="button" class="link-btn danger" data-drawer-remove onclick="removeOrClearSlot('${loc.key}')">${slotRemoveLabel()}</button>
+            <span>·</span>
+            <button type="button" class="link-btn" onclick="toggleSlotDrawer('${loc.key}',false)">Sulje</button>
           </div>
-          ${buildSearchForm(loc.key, loc.shortName, "Kirjoita paikkakunta...")}
-        </div>`;
-    };
+        </div>
+        ${buildSearchForm(loc.key, loc.shortName, "Kirjoita paikkakunta...")}
+      </div>`;
 
     const buildCardStatus = (title, metaHtml, text, isError = false, loc = null) => `
       <div class="card-header">
@@ -2143,13 +2140,24 @@
       ${loc ? buildSlotDrawer(loc) : ""}
       <div class="status${isError ? " error" : ""}">${esc(text)}</div>`;
 
+    function setCardStatus(cardId, title, metaHtml, text, isError = false, loc = null) {
+      const el = $(cardId);
+      if (el) el.innerHTML = buildCardStatus(title, metaHtml, text, isError, loc);
+    }
+
+    function setSlotLoading(loc) {
+      setCardStatus(`card-${loc.key}`, loc.name, `<span>${coordsText(loc)}</span>`, "Ladataan ennustetta...", false, loc);
+      setCardStatus(`obs-card-${loc.key}`, loc.stationTitle, `<span>${esc(loc.stationSub)}</span>`, "Haetaan säähavaintoja...", false, loc);
+    }
+
     function toggleSlotDrawer(key, force = null) {
       const next = force !== null ? force : !state.editingSlots[key];
-      state.editingSlots[key] = next;
+      if (next) state.editingSlots[key] = true;
+      else delete state.editingSlots[key];
       closeAllAutocomplete();
       document.querySelectorAll(`[data-drawer="${key}"]`).forEach((el) => el.classList.toggle("hidden", !next));
       if (next) {
-        const input = $(`${state.view === "observations" ? "obs-" : ""}card-${key}`)?.querySelector(".search-loc-input");
+        const input = activeSlotCard(key)?.querySelector(".search-loc-input");
         input?.focus();
         input?.select();
       }
@@ -2158,7 +2166,6 @@
     function renderEmptySlot(key) {
       const num = slotNumber(key);
       const canRemove = state.slotKeys.length > 1;
-      const ph = state.searchScope === "fi" ? "Esim. Helsinki, Tampere, Oulu..." : "Esim. Helsinki, Tukholma, Tokio...";
       const html = `
         <div class="card-header">
           <div class="card-title-area">
@@ -2173,7 +2180,7 @@
           <div class="search-empty-icon" aria-hidden="true">${ICO.searchLg}</div>
           <div class="search-empty-title">Valitse paikkakunta</div>
           <p class="search-empty-desc">Hae kaupunki, kunta tai kylä nähdäksesi 10 päivän ennusteen, säähavainnot ja sijainnin sadetutkassa.</p>
-          ${buildSearchForm(key, "", ph)}
+          ${buildSearchForm(key, "", searchPlaceholder())}
         </div>`;
       [`card-${key}`, `obs-card-${key}`].forEach((id) => { const el = $(id); if (el) el.innerHTML = html; });
     }
@@ -2181,7 +2188,7 @@
     function refreshIdleEmptySlots() {
       state.slotKeys.forEach((key) => {
         if (state.locations[key]) return;
-        const activeInp = $(`${state.view === "observations" ? "obs-" : ""}card-${key}`)?.querySelector(".search-loc-input");
+        const activeInp = activeSlotCard(key)?.querySelector(".search-loc-input");
         if (!activeInp || !activeInp.value.trim()) renderEmptySlot(key);
       });
     }
@@ -2205,7 +2212,7 @@
       closeAllAutocomplete();
       applyLocationSelection(tabKey, true);
       if (!getLoc(tabKey) && focusIfEmpty) {
-        setTimeout(() => $(`${state.view === "observations" ? "obs-" : ""}card-${tabKey}`)?.querySelector(".search-loc-input")?.focus(), 40);
+        setTimeout(() => activeSlotCard(tabKey)?.querySelector(".search-loc-input")?.focus(), 40);
       }
     }
 
@@ -2221,7 +2228,7 @@
       delete state.weather[key];
       delete state.obsLoaded[key];
       delete state.obsHistory[key];
-      state.editingSlots[key] = false;
+      delete state.editingSlots[key];
 
       if (state.slotKeys.length > 1) {
         state.slotKeys = state.slotKeys.filter((k) => k !== key);
@@ -2251,11 +2258,14 @@
     async function applySelectedHit(key, hit) {
       if (!state.slotKeys.includes(key)) return;
       const info = formatGeoHit(hit);
-      const loc = buildSlotLocation(key, hit.latitude, hit.longitude, info.displayName, hit.name, hit.name, info.admin1, info.municipality, info.countryCode);
+      const loc = buildSlotLocation(
+        key, hit.latitude, hit.longitude, info.displayName, hit.name,
+        hit.name, info.admin1, info.municipality, info.countryCode
+      );
 
       closeAllAutocomplete();
       state.locations[key] = loc;
-      state.editingSlots[key] = false;
+      delete state.editingSlots[key];
       delete state.weather[key];
       delete state.obsLoaded[key];
       delete state.obsHistory[key];
@@ -2264,13 +2274,12 @@
       renderTabs();
       refreshIdleEmptySlots();
       applyLocationSelection(key, true, true);
-
-      $(`card-${key}`).innerHTML = buildCardStatus(loc.name, `<span>${loc.lat.toFixed(3)}°N, ${loc.lon.toFixed(3)}°E</span>`, "Ladataan ennustetta...", false, loc);
-      $(`obs-card-${key}`).innerHTML = buildCardStatus(loc.stationTitle, `<span>${esc(loc.stationSub)}</span>`, "Haetaan säähavaintoja...", false, loc);
+      setSlotLoading(loc);
 
       const tasks = [fetchLocationWeather(loc), loadWeatherWarnings()];
       if (state.view === "observations") tasks.push(fetchLocationObservations(loc));
       await Promise.all(tasks);
+      if (getLoc(key) !== loc) return;
 
       renderForecastCard(loc);
       updateLocationBadges(state.activeTab);
@@ -2352,8 +2361,7 @@
           state.slotKeys.push(key);
           state.locations[key] = loc;
           ensureSlotCardDom(key);
-          $(`card-${key}`).innerHTML = buildCardStatus(loc.name, `<span>${loc.lat.toFixed(3)}°N, ${loc.lon.toFixed(3)}°E</span>`, "Ladataan ennustetta...", false, loc);
-          $(`obs-card-${key}`).innerHTML = buildCardStatus(loc.stationTitle, `<span>${esc(loc.stationSub)}</span>`, "Haetaan säähavaintoja...", false, loc);
+          setSlotLoading(loc);
         });
       }
 
@@ -2394,7 +2402,7 @@
       : `<path d="M7.8 15.8l-1.1 4.2M12.1 15.8l-1.1 4.2M16.4 15.8l-1.1 4.2" stroke="#1261d1" stroke-width="2.3"/>`;
 
     function getWeatherSvg(code, size = 24, mm = null, snow = null, daily = false) {
-      const s = `width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"`;
+      const s = `width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"`;
       const cloud = `<path d="M7 14.5h9.5a3.8 3.8 0 0 0 .4-7.58A5.2 5.2 0 0 0 6.7 5.8 4.2 4.2 0 0 0 7 14.5Z" stroke="#7c96b8" fill="#a8c2e0" fill-opacity="0.34"/>`;
       const sunCloud = `<circle cx="7.4" cy="7.2" r="2.7" stroke="#f59e0b" fill="#fbbf24" fill-opacity="0.5"/><path d="M7.4 2.8V4M3.2 7.2H4.4M4.5 4.3l.8.8" stroke="#f59e0b" stroke-width="1.6"/><path d="M8.5 14.5h8.4a3.3 3.3 0 0 0 .35-6.58A4.6 4.6 0 0 0 8.2 7.1a3.7 3.7 0 0 0 .3 7.4Z" stroke="#7c96b8" fill="#a8c2e0" fill-opacity="0.36"/>`;
 
@@ -2427,12 +2435,14 @@
       return `${base} (${["", "heikko", "kohtalainen", "voimakas"][lvl]})`;
     }
 
-    const getWindDirName = (deg) => isNum(deg) ? WIND_DIRS[Math.round((deg % 360) / 45) % 8] : "";
+    const getWindDirName = (deg) => (isNum(deg)
+      ? WIND_DIRS[Math.round((((deg % 360) + 360) % 360) / 45) % 8]
+      : "");
 
     function getWindArrowSvg(deg, size = 12) {
       if (!isNum(deg)) return "";
-      const rot = Math.round((deg + 180) % 360);
-      return `<span class="wind-arrow" title="${getWindDirName(deg)} (${Math.round(deg)}°)"><svg width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(${rot}deg)"><path d="M8 13V3"/><path d="M4.5 6.5L8 3l3.5 3.5"/></svg></span>`;
+      const rot = Math.round((((deg + 180) % 360) + 360) % 360);
+      return `<span class="wind-arrow" title="${getWindDirName(deg)} (${Math.round(deg)}°)"><svg width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(${rot}deg)" aria-hidden="true"><path d="M8 13V3"/><path d="M4.5 6.5L8 3l3.5 3.5"/></svg></span>`;
     }
 
     function fmtWindCompact(speed, gust, dir) {
@@ -2462,9 +2472,7 @@
         - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g)) * (180 / Math.PI);
     }
 
-    function sunRisesOn(lat, date) {
-      return Math.abs(lat - solarDeclDeg(date)) <= 90.833;
-    }
+    const sunRisesOn = (lat, date) => Math.abs(lat - solarDeclDeg(date)) <= 90.833;
 
     function findNextSunrise(lat, daily) {
       for (let i = 1; i < (daily.time?.length || 0); i++) {
@@ -2524,7 +2532,7 @@
       const el = $(containerId);
       el.classList.toggle("hidden", sel.length < 2);
       el.innerHTML = sel.map((l) => `
-        <button class="hist-modal-tab ${l.key === activeKey ? "active" : ""}" onclick="${handlerName}('${l.key}',state.${metricStateKey})">
+        <button type="button" class="hist-modal-tab ${l.key === activeKey ? "active" : ""}" onclick="${handlerName}('${l.key}',state.${metricStateKey})">
           ${esc(l.shortName)}
         </button>`).join("");
     }
@@ -2539,6 +2547,29 @@
         getX: (i) => padL + (i / Math.max(count - 1, 1)) * plotW
       };
     }
+
+    function makeLinearScale(yMin, yMax, baseY, plotH, minSpan = 1) {
+      const span = Math.max(yMax - yMin, minSpan);
+      return (v) => baseY - ((v - yMin) / span) * plotH;
+    }
+
+    const niceStepMax = (raw, minCap, step = 5) => (raw <= minCap ? minCap : Math.ceil(raw / step) * step);
+    const buildPolyline = (pts, getY = (p) => p.y) => pts.map((p) => `${p.x.toFixed(1)},${getY(p).toFixed(1)}`).join(" ");
+
+    function buildAreaPath(pts, getTopY, getBotY) {
+      const top = pts.map((p) => `${p.x.toFixed(1)},${getTopY(p).toFixed(1)}`).join(" L ");
+      const bot = [...pts].reverse().map((p) => `${p.x.toFixed(1)},${getBotY(p).toFixed(1)}`).join(" L ");
+      return `M ${top} L ${bot} Z`;
+    }
+
+    function buildBaseAreaPath(pts, baseY) {
+      const line = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" L ");
+      return `M ${pts[0].x.toFixed(1)},${baseY} L ${line} L ${pts.at(-1).x.toFixed(1)},${baseY} Z`;
+    }
+
+    const buildDots = (pts, r, getFill, getY = (p) => p.y, extra = "") => pts
+      .map((p) => `<circle cx="${p.x.toFixed(1)}" cy="${getY(p).toFixed(1)}" r="${r}" fill="${typeof getFill === "function" ? getFill(p) : getFill}"${extra}/>`)
+      .join("");
 
     function renderInteractiveChartSvg(prefix, model, seriesSvg, ariaLabel, xLabelsSvg) {
       const { W, H, padL, padR, padT, baseY, ticks, initPoint, rightSummary, zeroY } = model;
@@ -2586,10 +2617,10 @@
       const W = 500, H = 104, padL = 26, padR = 22, padT = 20, padB = 22;
       const plotW = W - padL - padR, plotH = H - padT - padB, baseY = padT + plotH;
       const temps = pts.map((p) => p.temp);
-      const minT = Math.min(...temps), maxT = Math.max(...temps), spanT = Math.max(maxT - minT, 2);
+      const minT = Math.min(...temps), maxT = Math.max(...temps);
       const maxP = Math.max(...pts.map((p) => p.precip || 0), 1);
       const getX = (i) => padL + (i / (pts.length - 1)) * plotW;
-      const getY = (t) => baseY - ((t - minT) / spanT) * plotH;
+      const getY = makeLinearScale(minT, maxT, baseY, plotH, 2);
       const barW = Math.max(4, Math.min(14, (plotW / pts.length) * 0.55));
       const step = pts.length > 14 ? 3 : pts.length > 7 ? 2 : 1;
 
@@ -2714,13 +2745,97 @@
       const maxT = daily.temperature_2m_max[maxI];
       const maxP = daily.precipitation_sum[rainI] || 0;
 
-      setMetric("badge-min-val", "badge-min-sub", fmtTemp(minT), minT > 0 ? "above-zero" : "below-zero", fmtDateFi(daily.time[minI], minI).compact);
-      setMetric("badge-max-val", "badge-max-sub", fmtTemp(maxT), maxT > 0 ? "above-zero" : "below-zero", fmtDateFi(daily.time[maxI], maxI).compact);
+      setMetric("badge-min-val", "badge-min-sub", fmtTemp(minT), tempClass(minT), fmtDateFi(daily.time[minI], minI).compact);
+      setMetric("badge-max-val", "badge-max-sub", fmtTemp(maxT), tempClass(maxT), fmtDateFi(daily.time[maxI], maxI).compact);
       setMetric("badge-rain-val", "badge-rain-sub", fmtMm(maxP), maxP > 0 ? "accent-val" : "", maxP > 0 ? fmtDateFi(daily.time[rainI], rainI).compact : "Poutajakso");
       setMetric("badge-rain-total-val", "badge-rain-total-sub", fmtMm(rainTotal), "", rainyDays ? `${rainyDays} sadepv` : "Ei sadetta");
     }
 
     /* ================= 10-DAY FORECAST & MODAL ================= */
+    function buildForecastTempChart(daily, f) {
+      const minObs = Math.min(...daily.temperature_2m_min);
+      const maxObs = Math.max(...daily.temperature_2m_max);
+      const yMin = Math.floor((minObs - 1) / 2) * 2;
+      const yMax = Math.ceil((maxObs + 1) / 2) * 2;
+      const getY = makeLinearScale(yMin, yMax, f.baseY, f.plotH, 4);
+
+      let minI = 0, maxI = 0, sumMid = 0;
+      const points = daily.time.map((ds, i) => {
+        const d = fmtDateFi(ds, i);
+        const tMin = daily.temperature_2m_min[i];
+        const tMax = daily.temperature_2m_max[i];
+        if (tMin < daily.temperature_2m_min[minI]) minI = i;
+        if (tMax > daily.temperature_2m_max[maxI]) maxI = i;
+        sumMid += (tMin + tMax) / 2;
+        return {
+          short: d.short, tMin, tMax,
+          x: f.getX(i), y: getY(tMax), yMin: getY(tMin), yMax: getY(tMax),
+          readout: `${d.compact}: Ylin <strong>${fmtTemp(tMax)}</strong> / Alin <strong>${fmtTemp(tMin)}</strong>`
+        };
+      });
+
+      const dotColor = (v) => (v > 0 ? "var(--warm)" : "var(--cold)");
+      const model = {
+        ...f, points, initPoint: points[0],
+        zeroY: yMin < 0 && yMax > 0 ? getY(0) : null,
+        ticks: [yMin, round1((yMin + yMax) / 2), yMax].map((v) => ({ y: getY(v), label: `${fmtTickNum(v)}°` })),
+        rightSummary: `Vaihteluväli: ${fmtTemp(minObs)} … ${fmtTemp(maxObs)}`
+      };
+      const seriesSvg = `
+        <path d="${buildAreaPath(points, (p) => p.yMax, (p) => p.yMin)}" fill="var(--accent)" opacity="0.16"/>
+        <polyline fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${buildPolyline(points, (p) => p.yMax)}"/>
+        <polyline fill="none" stroke="var(--muted)" stroke-width="1.9" stroke-dasharray="3,2" stroke-linecap="round" stroke-linejoin="round" points="${buildPolyline(points, (p) => p.yMin)}"/>
+        ${buildDots(points, 3.4, (p) => dotColor(p.tMax), (p) => p.yMax)}
+        ${buildDots(points, 3, (p) => dotColor(p.tMin), (p) => p.yMin, ' opacity="0.85"')}`;
+      const stats = [
+        ["Alin (10 vrk)", fmtTemp(minObs), fmtDateFi(daily.time[minI], minI).compact],
+        ["Ylin (10 vrk)", fmtTemp(maxObs), fmtDateFi(daily.time[maxI], maxI).compact],
+        ["Keskiarvo", fmtTempExact(round1(sumMid / daily.time.length)), "10 vrk päiväkeskiarvo"]
+      ];
+      return { model, stats, seriesSvg };
+    }
+
+    function buildForecastRainChart(daily, f) {
+      const rawMax = Math.max(...daily.precipitation_sum.map((v) => v || 0), 0);
+      const yMax = niceStepMax(rawMax, 5, 5);
+      const getY = makeLinearScale(0, yMax, f.baseY, f.plotH);
+      let total = 0, rainyDays = 0, peakI = 0;
+
+      const points = daily.time.map((ds, i) => {
+        const d = fmtDateFi(ds, i);
+        const rain = daily.precipitation_sum[i] || 0;
+        const snow = daily.snowfall_sum?.[i] || 0;
+        total += rain;
+        if (rain >= 0.2) rainyDays++;
+        if (rain > (daily.precipitation_sum[peakI] || 0)) peakI = i;
+        return {
+          short: d.short, rain, x: f.getX(i), y: getY(rain),
+          readout: `${d.compact}: <strong>${fmtMm(rain)}</strong>${snow >= 0.5 ? ` (~${Math.round(snow)} cm lunta)` : ""}`
+        };
+      });
+
+      const model = {
+        ...f, points,
+        initPoint: points[peakI].rain > 0 ? points[peakI] : points[0],
+        ticks: [0, yMax / 2, yMax].map((v) => ({ y: getY(v), label: `${fmtTickNum(v)} mm` })),
+        rightSummary: `10 vrk yht.: ${fmtMm(total)}`
+      };
+      const barW = Math.max(14, Math.min(26, (f.plotW / points.length) * 0.56));
+      const seriesSvg = points.map((p) => {
+        const bh = p.rain > 0 ? Math.max(4, f.baseY - p.y) : 2;
+        const label = p.rain >= 0.1
+          ? `<text x="${p.x.toFixed(1)}" y="${Math.max(f.padT + 9, f.baseY - bh - 4).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text-secondary)">${fmtDec(p.rain)}</text>`
+          : "";
+        return `<rect x="${(p.x - barW / 2).toFixed(1)}" y="${(f.baseY - bh).toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3.5" fill="var(--accent)" opacity="${p.rain > 0 ? "0.85" : "0.22"}"/>${label}`;
+      }).join("");
+      const stats = [
+        ["10 vrk yhteensä", fmtMm(total), "Koko jakson kertymä"],
+        ["Sateisin päivä", fmtMm(points[peakI].rain), points[peakI].rain > 0 ? fmtDateFi(daily.time[peakI], peakI).compact : "Ei sadetta"],
+        ["Sadepäivät", `${rainyDays} pv`, "≥ 0,2 mm sadetta"]
+      ];
+      return { model, stats, seriesSvg };
+    }
+
     function openForecastChartModal(locKey, metric = "temp") {
       const loc = getLoc(locKey);
       if (!loc) return selectLocationTab(locKey, true);
@@ -2739,95 +2854,24 @@
       if (!daily?.time) { body.innerHTML = `<div class="status">Ladataan ennustetietoja...</div>`; return; }
 
       const f = createChartFrame(daily.time.length);
-      let model, stats, seriesSvg;
-
-      if (isTemp) {
-        const minObs = Math.min(...daily.temperature_2m_min);
-        const maxObs = Math.max(...daily.temperature_2m_max);
-        const yMin = Math.floor((minObs - 1) / 2) * 2;
-        const yMax = Math.ceil((maxObs + 1) / 2) * 2;
-        const getY = (v) => f.baseY - ((v - yMin) / Math.max(yMax - yMin, 4)) * f.plotH;
-
-        let minI = 0, maxI = 0, sumMid = 0;
-        const points = daily.time.map((ds, i) => {
-          const d = fmtDateFi(ds, i), tMin = daily.temperature_2m_min[i], tMax = daily.temperature_2m_max[i];
-          if (tMin < daily.temperature_2m_min[minI]) minI = i;
-          if (tMax > daily.temperature_2m_max[maxI]) maxI = i;
-          sumMid += (tMin + tMax) / 2;
-          return {
-            short: d.short, tMin, tMax, x: f.getX(i), y: getY(tMax), yMin: getY(tMin), yMax: getY(tMax),
-            readout: `${d.compact}: Ylin <strong>${fmtTemp(tMax)}</strong> / Alin <strong>${fmtTemp(tMin)}</strong>`
-          };
-        });
-
-        model = {
-          ...f, points, initPoint: points[0],
-          zeroY: yMin < 0 && yMax > 0 ? getY(0) : null,
-          ticks: [yMin, round1((yMin + yMax) / 2), yMax].map((v) => ({ y: getY(v), label: `${Number.isInteger(v) ? v : fmtDec(v)}°` })),
-          rightSummary: `Vaihteluväli: ${fmtTemp(minObs)} … ${fmtTemp(maxObs)}`
-        };
-        const area = `M ${points.map((p) => `${p.x.toFixed(1)},${p.yMax.toFixed(1)}`).join(" L ")} L ${[...points].reverse().map((p) => `${p.x.toFixed(1)},${p.yMin.toFixed(1)}`).join(" L ")} Z`;
-        seriesSvg = `
-          <path d="${area}" fill="var(--accent)" opacity="0.16"/>
-          <polyline fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${points.map((p) => `${p.x.toFixed(1)},${p.yMax.toFixed(1)}`).join(" ")}"/>
-          <polyline fill="none" stroke="var(--muted)" stroke-width="1.9" stroke-dasharray="3,2" stroke-linecap="round" stroke-linejoin="round" points="${points.map((p) => `${p.x.toFixed(1)},${p.yMin.toFixed(1)}`).join(" ")}"/>
-          ${points.map((p) => `<circle cx="${p.x.toFixed(1)}" cy="${p.yMax.toFixed(1)}" r="3.4" fill="${p.tMax > 0 ? "var(--warm)" : "var(--cold)"}"/><circle cx="${p.x.toFixed(1)}" cy="${p.yMin.toFixed(1)}" r="3" fill="${p.tMin > 0 ? "var(--warm)" : "var(--cold)"}" opacity="0.85"/>`).join("")}`;
-        stats = [
-          ["Alin (10 vrk)", fmtTemp(minObs), fmtDateFi(daily.time[minI], minI).compact],
-          ["Ylin (10 vrk)", fmtTemp(maxObs), fmtDateFi(daily.time[maxI], maxI).compact],
-          ["Keskiarvo", fmtTempExact(round1(sumMid / daily.time.length)), "10 vrk päiväkeskiarvo"]
-        ];
-      } else {
-        const rawMax = Math.max(...daily.precipitation_sum.map((v) => v || 0), 0);
-        const yMax = rawMax <= 5 ? 5 : rawMax <= 10 ? 10 : Math.ceil(rawMax / 5) * 5;
-        const getY = (v) => f.baseY - (v / yMax) * f.plotH;
-        let total = 0, rainyDays = 0, peakI = 0;
-
-        const points = daily.time.map((ds, i) => {
-          const d = fmtDateFi(ds, i), rain = daily.precipitation_sum[i] || 0, snow = daily.snowfall_sum?.[i] || 0;
-          total += rain;
-          if (rain >= 0.2) rainyDays++;
-          if (rain > (daily.precipitation_sum[peakI] || 0)) peakI = i;
-          return {
-            short: d.short, rain, x: f.getX(i), y: getY(rain),
-            readout: `${d.compact}: <strong>${fmtMm(rain)}</strong>${snow >= 0.5 ? ` (~${Math.round(snow)} cm lunta)` : ""}`
-          };
-        });
-
-        const initPoint = points[peakI].rain > 0 ? points[peakI] : points[0];
-        model = {
-          ...f, points, initPoint,
-          ticks: [0, yMax / 2, yMax].map((v) => ({ y: getY(v), label: `${Number.isInteger(v) ? v : fmtDec(v)} mm` })),
-          rightSummary: `10 vrk yht.: ${fmtMm(total)}`
-        };
-        const barW = Math.max(14, Math.min(26, (f.plotW / points.length) * 0.56));
-        seriesSvg = points.map((p) => {
-          const bh = p.rain > 0 ? Math.max(4, f.baseY - p.y) : 2;
-          return `<rect x="${(p.x - barW / 2).toFixed(1)}" y="${(f.baseY - bh).toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3.5" fill="var(--accent)" opacity="${p.rain > 0 ? "0.85" : "0.22"}"/>` +
-            (p.rain >= 0.1 ? `<text x="${p.x.toFixed(1)}" y="${Math.max(f.padT + 9, f.baseY - bh - 4).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text-secondary)">${fmtDec(p.rain)}</text>` : "");
-        }).join("");
-        stats = [
-          ["10 vrk yhteensä", fmtMm(total), "Koko jakson kertymä"],
-          ["Sateisin päivä", fmtMm(points[peakI].rain), points[peakI].rain > 0 ? fmtDateFi(daily.time[peakI], peakI).compact : "Ei sadetta"],
-          ["Sadepäivät", `${rainyDays} pv`, "≥ 0,2 mm sadetta"]
-        ];
-      }
-
-      const xLabels = model.points.map((p, i) => `<text x="${f.getX(i).toFixed(1)}" y="${f.H - 6}" text-anchor="middle" font-size="10" fill="var(--muted)">${p.short}</text>`).join("");
+      const { model, stats, seriesSvg } = isTemp ? buildForecastTempChart(daily, f) : buildForecastRainChart(daily, f);
+      const xLabels = model.points
+        .map((p, i) => `<text x="${f.getX(i).toFixed(1)}" y="${f.H - 6}" text-anchor="middle" font-size="10" fill="var(--muted)">${p.short}</text>`)
+        .join("");
       body.innerHTML = renderStatsGrid(stats) + renderInteractiveChartSvg("fc-chart", model, seriesSvg, "10 päivän ennustegraafi", xLabels);
       attachChartHover("fc-chart", model);
     }
 
     function renderHourlyRows(hours, isToday) {
-      const nowH = new Date().getHours();
+      const nowH = parseInt(FMT.hourHel.format(new Date()), 10) % 24;
       const visible = isToday ? hours.filter((h) => parseInt(h.time, 10) >= nowH) : hours;
-      if (!visible.length) return `<div class="status" style="padding:10px">Ei jäljellä olevia tunteja tälle päivälle.</div>`;
+      if (!visible.length) return `<div class="status status-compact">Ei jäljellä olevia tunteja tälle päivälle.</div>`;
       return renderMiniChart(visible.map((h) => ({ temp: h.temp, precip: h.precip, label: h.time.slice(0, 2) })), "Lämpötila (°C) & sade (mm)") +
         visible.map((h) => `
           <div class="hourly-row" title="${getWeatherText(h.code, h.precip, h.snow)}">
             <span class="hourly-time">${h.time}</span>
             <span class="weather-icon-box">${getWeatherSvg(h.code, 20, h.precip, h.snow)}</span>
-            <span class="hourly-temp ${h.temp > 0 ? "above-zero" : "below-zero"}">${fmtTemp(h.temp)}</span>
+            <span class="hourly-temp ${tempClass(h.temp)}">${fmtTemp(h.temp)}</span>
             <div class="hourly-meta">
               <span class="precip-inline">${(h.snow ?? 0) >= 0.2 ? ICO.snow : ICO.drop}${fmtMm(h.precip)}</span>
               ${fmtWindCompact(h.wind, h.gust, h.dir)}
@@ -2841,8 +2885,11 @@
       const { daily, hourlyByDate, current } = payload;
 
       const daysHtml = daily.time.map((ds, i) => {
-        const d = fmtDateFi(ds, i), mm = daily.precipitation_sum[i] ?? 0, snow = daily.snowfall_sum?.[i] ?? 0;
-        const maxT = daily.temperature_2m_max[i], minT = daily.temperature_2m_min[i];
+        const d = fmtDateFi(ds, i);
+        const mm = daily.precipitation_sum[i] ?? 0;
+        const snow = daily.snowfall_sum?.[i] ?? 0;
+        const maxT = daily.temperature_2m_max[i];
+        const minT = daily.temperature_2m_min[i];
         const isSnow = snow >= 0.5;
         return `
           <div class="day-wrapper">
@@ -2850,7 +2897,7 @@
               <div class="day-name-line">${d.label}${d.sub ? `<span class="day-sub">${d.sub}</span>` : ""}</div>
               <div class="weather-icon-box">${getWeatherSvg(daily.weather_code[i], 23, mm, snow, true)}</div>
               <div class="temp-pair" title="Ylin ${fmtTemp(maxT)} / alin ${fmtTemp(minT)}">
-                <span class="temp-max ${maxT > 0 ? "above-zero" : "below-zero"}">${fmtTemp(maxT)}</span>
+                <span class="temp-max ${tempClass(maxT)}">${fmtTemp(maxT)}</span>
                 <span class="temp-sep">/</span>
                 <span class="temp-min">${fmtTemp(minT)}</span>
               </div>
@@ -2873,7 +2920,7 @@
         <div class="card-now-strip" title="${esc(WEATHER_TEXTS[nowCode] || "Sää tällä hetkellä")}">
           <div class="now-lead">
             <span class="now-label">Nyt:</span>
-            <span class="now-temp ${current.temperature_2m > 0 ? "above-zero" : "below-zero"}">${fmtTemp(current.temperature_2m)}</span>
+            <span class="now-temp ${tempClass(current.temperature_2m)}">${fmtTemp(current.temperature_2m)}</span>
           </div>
           ${getWeatherSvg(nowCode, 28)}
           <div class="now-details">
@@ -2892,7 +2939,7 @@
           ? `<span class="sun-pill">${ICO.sunSm}Aurinko nousee ${nextRise}.</span>`
           : isMidnightSun
             ? `<span class="sun-pill">${ICO.sunSm}Yötön yö</span>`
-            : `<span>${loc.lat.toFixed(3)}°N, ${loc.lon.toFixed(3)}°E</span>`;
+            : `<span>${coordsText(loc)}</span>`;
 
       card.innerHTML = `
         <div class="card-header">
@@ -2914,15 +2961,20 @@
         if (!res.ok) res = await fetch(base, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
+        if (getLoc(loc.key) !== loc) return;
         state.weather[loc.key] = { daily: data.daily, current: data.current, hourlyByDate: groupHourlyByDate(data.hourly) };
         if (loc.key === state.activeTab) updateLocationBadges(state.activeTab);
       } catch (err) {
-        const card = $(`card-${loc.key}`);
-        if (card) card.innerHTML = buildCardStatus(loc.name, `<span>${loc.lat.toFixed(3)}°N, ${loc.lon.toFixed(3)}°E</span>`, `Säätietojen haku epäonnistui (${err.message}). Yritä päivittää hetken kuluttua.`, true, loc);
+        if (getLoc(loc.key) !== loc) return;
+        setCardStatus(
+          `card-${loc.key}`, loc.name, `<span>${coordsText(loc)}</span>`,
+          `Säätietojen haku epäonnistui (${err.message}). Yritä päivittää hetken kuluttua.`, true, loc
+        );
       }
     }
 
     async function loadWeatherWarnings() {
+      const seq = ++warningsSeq;
       const container = $("warnings-container");
       const sel = getSelected();
       if (!sel.length) return container.classList.add("hidden");
@@ -2931,8 +2983,9 @@
       const timer = setTimeout(() => ctrl.abort(), 4500);
       try {
         const res = await fetch("https://alerts.fmi.fi/cap/feed/rss_fi-FI.rss", { signal: ctrl.signal, cache: "no-store" });
-        if (!res.ok) return;
+        if (!res.ok || seq !== warningsSeq) return;
         const xml = new DOMParser().parseFromString(await res.text(), "application/xml");
+        if (seq !== warningsSeq) return;
         const kws = sel.flatMap((l) => [l.shortName, l.municipality, l.admin1]).filter(Boolean).map((s) => s.toLowerCase());
         const hits = [...xml.querySelectorAll("item")].filter((it) => {
           const txt = (it.textContent || "").toLowerCase();
@@ -2942,12 +2995,12 @@
         const title = hits[0].querySelector("title")?.textContent?.trim() || "Säävaroitus valituilla alueilla";
         container.innerHTML = `
           <div class="warning-banner" role="status">
-            <span style="display:inline-flex;align-items:center;gap:7px;">${ICO.warn}<span><strong>${esc(title)}</strong>${hits.length > 1 ? ` (+${hits.length - 1} muuta)` : ""}</span></span>
+            <span class="warning-banner-content">${ICO.warn}<span><strong>${esc(title)}</strong>${hits.length > 1 ? ` (+${hits.length - 1} muuta)` : ""}</span></span>
             <a href="https://www.ilmatieteenlaitos.fi/varoitukset" target="_blank" rel="noopener noreferrer">Varoitukset ↗</a>
           </div>`;
         container.classList.remove("hidden");
       } catch {
-        container.classList.add("hidden");
+        if (seq === warningsSeq) container.classList.add("hidden");
       } finally {
         clearTimeout(timer);
       }
@@ -2960,7 +3013,7 @@
       setRefreshing(true);
       state.weather = {};
       await Promise.all([...sel.map(fetchLocationWeather), loadWeatherWarnings()]);
-      sel.forEach(renderForecastCard);
+      sel.forEach((loc) => { if (getLoc(loc.key) === loc) renderForecastCard(loc); });
       updateLocationBadges(state.activeTab);
       if (!$("forecast-chart-modal").classList.contains("hidden")) {
         openForecastChartModal(state.fcChartLocKey, state.fcChartMetric);
@@ -2997,7 +3050,11 @@
       if (radar.markersLayer) radar.map.removeLayer(radar.markersLayer);
       radar.markersLayer = L.layerGroup().addTo(radar.map);
       getSelected().forEach((loc) => {
-        const icon = L.divIcon({ className: "", iconSize: [0, 0], html: `<div class="radar-marker"><span class="radar-dot"></span><span class="radar-label">${esc(loc.shortName)}</span></div>` });
+        const icon = L.divIcon({
+          className: "",
+          iconSize: [0, 0],
+          html: `<div class="radar-marker"><span class="radar-dot"></span><span class="radar-label">${esc(loc.shortName)}</span></div>`
+        });
         L.marker([loc.lat, loc.lon], { icon, interactive: false }).addTo(radar.markersLayer);
       });
     }
@@ -3193,11 +3250,13 @@
 
       try {
         let map = await fetchFmiMap(loc.fmiQuery, FMI_PARAMS.obs, startIso, null, loc.lat, loc.lon);
+        if (getLoc(loc.key) !== loc) return;
         let res = consolidateStations(map, paramKeys);
 
         const missingAny = !res.rows.length || ["r_1h", "snow_aws", "t2m", "ws_10min", "rh"].some((k) => res.rows.every((r) => !isNum(r[k])));
         if (missingAny) {
           const wide = await fetchFmiMap(loc.fmiWideQuery, FMI_PARAMS.obs, startIso, null, loc.lat, loc.lon);
+          if (getLoc(loc.key) !== loc) return;
           map = mergeStationMaps([map, wide]);
           res = consolidateStations(map, paramKeys, res.primaryKey);
         }
@@ -3212,10 +3271,10 @@
         const suppNote = fmtSupplementNote(res.supplemented);
         const distNote = res.distKm !== null ? `etäisyys ~${res.distKm} km` : loc.stationSub;
 
-        const chartHtml = renderMiniChart(
-          res.rows.slice(0, 12).reverse().filter((r) => isNum(r.t2m)).map((r) => ({ temp: r.t2m, precip: r.r_1h ?? 0, label: fmtTime(r.time, true).slice(0, 2) })),
-          "12 h lämpötila (°C) & sade (mm)"
-        );
+        const chartPts = res.rows.slice(0, 12).reverse()
+          .filter((r) => isNum(r.t2m))
+          .map((r) => ({ temp: r.t2m, precip: r.r_1h ?? 0, label: fmtTime(r.time, true).slice(0, 2) }));
+        const chartHtml = renderMiniChart(chartPts, "12 h lämpötila (°C) & sade (mm)");
 
         const tableHtml = res.rows.slice(0, 12).map((r) => {
           const rv = isNum(r.t2m) ? round1(r.t2m) || 0 : null;
@@ -3223,7 +3282,7 @@
           return `
             <div class="obs-row">
               <span>${fmtTime(r.time, true)}</span>
-              <span class="${rv !== null && rv > 0 ? "above-zero" : "below-zero"}" style="font-weight:700">${tStr}</span>
+              <span class="obs-temp ${tempClass(rv)}">${tStr}</span>
               <span>${fmtMm(r.r_1h)}</span>
               <span>${isNum(r.ws_10min) ? `<span class="wind-inline">${getWindArrowSvg(r.wd_10min, 10)}${fmtDec(r.ws_10min)} m/s</span>` : "–"}</span>
               <span>${isNum(r.rh) ? `${Math.round(r.rh)} %` : "–"}</span>
@@ -3249,7 +3308,7 @@
           </div>
           ${buildSlotDrawer(loc)}
           <div class="obs-metrics-top">
-            ${box("temp", "Lämpötila", "10 vrk", fmtTempExact(latest.t2m), isNum(latest.t2m) && latest.t2m > 0 ? "above-zero" : "below-zero")}
+            ${box("temp", "Lämpötila", "10 vrk", fmtTempExact(latest.t2m), tempClass(latest.t2m))}
             ${box("wind", "Tuuli (puuska)", "10 vrk", windText)}
           </div>
           <div class="obs-metrics-bottom">
@@ -3262,7 +3321,11 @@
           <div>${tableHtml}</div>`;
         state.obsLoaded[loc.key] = true;
       } catch (err) {
-        card.innerHTML = buildCardStatus(loc.stationTitle, `<span>${esc(loc.stationSub)}</span>`, `Havaintojen haku epäonnistui (${err.message}).`, true, loc);
+        if (getLoc(loc.key) !== loc) return;
+        setCardStatus(
+          `obs-card-${loc.key}`, loc.stationTitle, `<span>${esc(loc.stationSub)}</span>`,
+          `Havaintojen haku epäonnistui (${err.message}).`, true, loc
+        );
       }
     }
 
@@ -3282,9 +3345,13 @@
       const now = new Date();
       now.setUTCMinutes(0, 0, 0);
       const nowMs = now.getTime();
-      const chunks = Array.from({ length: 5 }, (_, c) =>
-        fetchFmiMap(query, c < 2 ? FMI_PARAMS.hist10 : FMI_PARAMS.hist30, toIsoNoMs(nowMs - (c + 1) * 6 * DAY_MS), toIsoNoMs(nowMs - c * 6 * DAY_MS), lat, lon)
-      );
+      const chunks = Array.from({ length: 5 }, (_, c) => fetchFmiMap(
+        query,
+        c < 2 ? FMI_PARAMS.hist10 : FMI_PARAMS.hist30,
+        toIsoNoMs(nowMs - (c + 1) * 6 * DAY_MS),
+        toIsoNoMs(nowMs - c * 6 * DAY_MS),
+        lat, lon
+      ));
       return mergeStationMaps(await Promise.all(chunks));
     }
 
@@ -3318,20 +3385,28 @@
           rhSum: 0, rhCnt: 0, rhMin: Infinity, rhMax: -Infinity
         });
         if (isNum(r.t2m)) {
-          e.tSum += r.t2m; e.tCnt++; e.tMin = Math.min(e.tMin, r.t2m); e.tMax = Math.max(e.tMax, r.t2m);
+          e.tSum += r.t2m; e.tCnt++;
+          e.tMin = Math.min(e.tMin, r.t2m);
+          e.tMax = Math.max(e.tMax, r.t2m);
           if (latest.temp === null) latest.temp = round1(r.t2m);
         }
         if (isNum(r.ws_10min)) {
           const w = Math.max(0, r.ws_10min);
-          e.wSum += w; e.wCnt++; e.wMax = Math.max(e.wMax, w);
-          if (latest.wind === null) { latest.wind = round1(w); latest.gust = isNum(r.wg_10min) ? round1(Math.max(0, r.wg_10min)) : null; }
+          e.wSum += w; e.wCnt++;
+          e.wMax = Math.max(e.wMax, w);
+          if (latest.wind === null) {
+            latest.wind = round1(w);
+            latest.gust = isNum(r.wg_10min) ? round1(Math.max(0, r.wg_10min)) : null;
+          }
         }
         if (isNum(r.wg_10min)) e.gMax = Math.max(e.gMax, Math.max(0, r.wg_10min));
         if (isNum(r.r_1h)) { e.rSum += Math.max(0, r.r_1h); e.rCnt++; }
         if (isNum(r.snow_aws)) e.sMax = Math.max(e.sMax, Math.max(0, Math.round(r.snow_aws)));
         if (isNum(r.rh)) {
           const rh = Math.max(0, Math.min(100, r.rh));
-          e.rhSum += rh; e.rhCnt++; e.rhMin = Math.min(e.rhMin, rh); e.rhMax = Math.max(e.rhMax, rh);
+          e.rhSum += rh; e.rhCnt++;
+          e.rhMin = Math.min(e.rhMin, rh);
+          e.rhMax = Math.max(e.rhMax, rh);
           if (latest.rh === null) latest.rh = Math.round(rh);
         }
       });
@@ -3364,85 +3439,175 @@
         };
       });
 
-      return (state.obsHistory[loc.key] = { days, latest, distKm: res.distKm, supplementNote: fmtSupplementNote(res.supplemented) });
+      const result = { days, latest, distKm: res.distKm, supplementNote: fmtSupplementNote(res.supplemented) };
+      if (getLoc(loc.key) === loc) state.obsHistory[loc.key] = result;
+      return result;
     }
+
+    const OBS_METRIC_BUILDERS = {
+      temp({ valid, latest, f }) {
+        const a = avgBy(valid, (d) => d.tempAvg);
+        const lo = valid.length ? Math.min(...valid.map((d) => d.tempMin)) : null;
+        const hi = valid.length ? Math.max(...valid.map((d) => d.tempMax)) : null;
+        const nowT = latest.temp ?? valid.at(-1)?.tempAvg ?? null;
+        const stats = [
+          ["Nyt", fmtTempExact(nowT), "Tuorein havainto"],
+          ["10 vrk keskiarvo", fmtTempExact(a), "Päiväkeskiarvo"],
+          ["Vaihteluväli", lo !== null ? `${fmtTempExact(lo)} … ${fmtTempExact(hi)}` : "–", "Alin ja ylin"]
+        ];
+        if (!valid.length) return { stats, model: null, seriesSvg: "" };
+
+        const yMin = Math.floor((lo - 1) / 2) * 2;
+        const yMax = Math.ceil((hi + 1) / 2) * 2;
+        const getY = makeLinearScale(yMin, yMax, f.baseY, f.plotH, 4);
+        const points = valid.map((p) => ({
+          ...p, x: f.getX(p.idx), y: getY(p.tempAvg), yMin: getY(p.tempMin), yMax: getY(p.tempMax),
+          readout: `${p.full}: <strong>${fmtTempExact(p.tempAvg)}</strong> (${fmtDec(p.tempMin)}…${fmtDec(p.tempMax)} °C)`
+        }));
+        const model = {
+          ...f, points, initPoint: points.at(-1),
+          zeroY: yMin < 0 && yMax > 0 ? getY(0) : null,
+          ticks: [yMin, round1((yMin + yMax) / 2), yMax].map((v) => ({ y: getY(v), label: `${fmtTickNum(v)} °C` })),
+          rightSummary: `10 vrk ka.: ${fmtTempExact(a)}`
+        };
+        const seriesSvg = `
+          <path d="${buildAreaPath(points, (p) => p.yMax, (p) => p.yMin)}" fill="var(--accent)" opacity="0.16"/>
+          <polyline fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${buildPolyline(points)}"/>
+          ${buildDots(points, 3.4, "var(--accent)")}`;
+        return { stats, model, seriesSvg };
+      },
+
+      wind({ valid, latest, f }) {
+        const a = avgBy(valid, (d) => d.windAvg);
+        const peak = valid.reduce((b, d) => {
+          const v = d.gustMax ?? d.windMax;
+          return !b || v >= b.v ? { v, s: d.short } : b;
+        }, null);
+        const nowW = latest.wind ?? valid.at(-1)?.windAvg ?? null;
+        const stats = [
+          ["Nyt", nowW !== null ? `${fmtDec(nowW)} m/s${latest.gust !== null ? ` (${Math.round(latest.gust)})` : ""}` : "–", "Tuorein havainto"],
+          ["10 vrk keskituuli", a !== null ? `${fmtDec(a)} m/s` : "–", "Päiväkeskiarvo"],
+          ["Voimakkain puuska", peak ? `${fmtDec(peak.v)} m/s` : "–", peak?.s || "Ei dataa"]
+        ];
+        if (!valid.length) return { stats, model: null, seriesSvg: "" };
+
+        const yMax = niceStepMax(peak.v || 0, 10, 5);
+        const getY = makeLinearScale(0, yMax, f.baseY, f.plotH);
+        const points = valid.map((p) => ({
+          ...p, x: f.getX(p.idx), y: getY(p.windAvg), yG: getY(p.gustMax ?? p.windMax),
+          readout: `${p.full}: <strong>${fmtDec(p.windAvg)} m/s</strong> (puuska ${fmtDec(p.gustMax ?? p.windMax)} m/s)`
+        }));
+        const model = {
+          ...f, points, initPoint: points.at(-1),
+          ticks: [0, Math.round(yMax / 2), yMax].map((v) => ({ y: getY(v), label: `${v} m/s` })),
+          rightSummary: `10 vrk ylin puuska: ${fmtDec(peak.v)} m/s`
+        };
+        const seriesSvg = `
+          <path d="${buildBaseAreaPath(points, f.baseY)}" fill="var(--accent)" opacity="0.16"/>
+          <polyline fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3,3" opacity="0.6" points="${buildPolyline(points, (p) => p.yG)}"/>
+          <polyline fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${buildPolyline(points)}"/>
+          ${buildDots(points, 3.4, "var(--accent)")}`;
+        return { stats, model, seriesSvg };
+      },
+
+      rain({ valid, days, f }) {
+        const total = valid.reduce((s, d) => s + d.rain, 0);
+        const peak = valid.reduce((b, d) => (!b || d.rain >= b.rain ? d : b), null);
+        const stats = [
+          ["30 vrk yhteensä", valid.length ? fmtMm(total) : "–", "Koko jakson kertymä"],
+          ["Sateisin päivä", peak ? fmtMm(peak.rain) : "–", peak?.rain > 0 ? peak.short : "Ei sadetta"],
+          ["Sadepäivät", valid.length ? `${valid.filter((d) => d.rain >= 0.2).length} pv` : "–", "≥ 0,2 mm sadetta"]
+        ];
+        if (!valid.length) return { stats, model: null, seriesSvg: "" };
+
+        const yMax = niceStepMax(peak.rain, 5, 5);
+        const getY = makeLinearScale(0, yMax, f.baseY, f.plotH);
+        const points = valid.map((p) => ({
+          ...p, x: f.getX(p.idx), y: getY(p.rain),
+          readout: `${p.full}: <strong>${fmtMm(p.rain)}</strong>`
+        }));
+        const model = {
+          ...f, points,
+          initPoint: peak.rain > 0 ? points.find((p) => p.idx === peak.idx) : points.at(-1),
+          ticks: [0, yMax / 2, yMax].map((v) => ({ y: getY(v), label: `${fmtTickNum(v)} mm` })),
+          rightSummary: `30 vrk yht.: ${fmtMm(total)}`
+        };
+        const barW = Math.max(6, Math.min(13, (f.plotW / days.length) * 0.68));
+        const seriesSvg = points.map((p) => {
+          const bh = p.rain > 0 ? Math.max(3, f.baseY - p.y) : 1.5;
+          return `<rect x="${(p.x - barW / 2).toFixed(1)}" y="${(f.baseY - bh).toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="2.5" fill="var(--accent)" opacity="${p.rain > 0 ? "0.85" : "0.22"}"/>`;
+        }).join("");
+        return { stats, model, seriesSvg };
+      },
+
+      humidity({ valid, latest, f }) {
+        const a = avgBy(valid, (d) => d.rhAvg, 0);
+        const lo = valid.length ? Math.min(...valid.map((d) => d.rhMin)) : null;
+        const hi = valid.length ? Math.max(...valid.map((d) => d.rhMax)) : null;
+        const nowRh = latest.rh ?? valid.at(-1)?.rhAvg ?? null;
+        const stats = [
+          ["Nyt", nowRh !== null ? `${nowRh} %` : "–", "Tuorein havainto"],
+          ["30 vrk keskiarvo", a !== null ? `${a} %` : "–", "Päiväkeskiarvo"],
+          ["Vaihteluväli", lo !== null ? `${lo}–${hi} %` : "–", "Alin ja ylin"]
+        ];
+        if (!valid.length) return { stats, model: null, seriesSvg: "" };
+
+        const yMin = Math.min(60, Math.max(0, Math.floor((lo - 5) / 10) * 10));
+        const getY = makeLinearScale(yMin, 100, f.baseY, f.plotH, 10);
+        const points = valid.map((p) => ({
+          ...p, x: f.getX(p.idx), y: getY(p.rhAvg), yMin: getY(p.rhMin), yMax: getY(p.rhMax),
+          readout: `${p.full}: <strong>${p.rhAvg} %</strong> (${p.rhMin}–${p.rhMax} %)`
+        }));
+        const model = {
+          ...f, points, initPoint: points.at(-1),
+          ticks: [yMin, Math.round((yMin + 100) / 2), 100].map((v) => ({ y: getY(v), label: `${v} %` })),
+          rightSummary: `30 vrk ka.: ${a} %`
+        };
+        const seriesSvg = `
+          <path d="${buildAreaPath(points, (p) => p.yMax, (p) => p.yMin)}" fill="var(--accent)" opacity="0.16"/>
+          <polyline fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${buildPolyline(points)}"/>
+          ${buildDots(points, 2.7, "var(--accent)")}`;
+        return { stats, model, seriesSvg };
+      },
+
+      snow({ valid, f }) {
+        const curr = valid.at(-1)?.snow ?? null;
+        const first = valid[0]?.snow ?? null;
+        const peak = valid.reduce((b, d) => (!b || d.snow >= b.snow ? d : b), null);
+        const diff = curr !== null && first !== null ? curr - first : null;
+        const stats = [
+          ["Nyt", curr !== null ? `${curr} cm` : "–", "Tuorein havainto"],
+          ["30 vrk ylin", peak ? `${peak.snow} cm` : "–", peak?.short || "Ei dataa"],
+          ["30 vrk muutos", diff === null ? "–" : `${diff > 0 ? "+" : ""}${diff} cm`, "Alusta tähän päivään"]
+        ];
+        if (!valid.length) return { stats, model: null, seriesSvg: "" };
+
+        const yMax = niceStepMax(peak.snow, 10, 5);
+        const getY = makeLinearScale(0, yMax, f.baseY, f.plotH);
+        const points = valid.map((p) => ({
+          ...p, x: f.getX(p.idx), y: getY(p.snow),
+          readout: `${p.full}: <strong>${p.snow} cm</strong>`
+        }));
+        const model = {
+          ...f, points, initPoint: points.at(-1),
+          ticks: [0, Math.round(yMax / 2), yMax].map((v) => ({ y: getY(v), label: `${v} cm` })),
+          rightSummary: `30 vrk ylin: ${peak.snow} cm`
+        };
+        const seriesSvg = `
+          <path d="${buildBaseAreaPath(points, f.baseY)}" fill="var(--accent)" opacity="0.18"/>
+          <polyline fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${buildPolyline(points)}"/>
+          ${buildDots(points, 2.7, "var(--accent)")}`;
+        return { stats, model, seriesSvg };
+      }
+    };
 
     function renderObsHistory(data, metric) {
       const is10d = metric === "temp" || metric === "wind";
       const days = is10d ? data.days.slice(-10) : data.days;
-      const field = { temp: "tempAvg", wind: "windAvg", rain: "rain", snow: "snow", humidity: "rhAvg" }[metric];
+      const field = OBS_METRIC_META[metric][3];
       const valid = days.map((d, idx) => ({ ...d, idx })).filter((d) => d[field] !== null);
-
-      const { latest } = data;
-      const avg = (arr, fn, dec = 1) => arr.length ? (dec ? round1(arr.reduce((s, x) => s + fn(x), 0) / arr.length) : Math.round(arr.reduce((s, x) => s + fn(x), 0) / arr.length)) : null;
-
-      let stats, model = null, seriesSvg = "";
       const f = createChartFrame(days.length);
-
-      if (metric === "temp") {
-        const a = avg(valid, (d) => d.tempAvg), lo = valid.length ? Math.min(...valid.map((d) => d.tempMin)) : null, hi = valid.length ? Math.max(...valid.map((d) => d.tempMax)) : null;
-        const nowT = latest.temp ?? valid.at(-1)?.tempAvg ?? null;
-        stats = [["Nyt", fmtTempExact(nowT), "Tuorein havainto"], ["10 vrk keskiarvo", fmtTempExact(a), "Päiväkeskiarvo"], ["Vaihteluväli", lo !== null ? `${fmtTempExact(lo)} … ${fmtTempExact(hi)}` : "–", "Alin ja ylin"]];
-        if (valid.length) {
-          const yMin = Math.floor((lo - 1) / 2) * 2, yMax = Math.ceil((hi + 1) / 2) * 2;
-          const getY = (v) => f.baseY - ((v - yMin) / Math.max(yMax - yMin, 4)) * f.plotH;
-          const points = valid.map((p) => ({ ...p, x: f.getX(p.idx), y: getY(p.tempAvg), yMin: getY(p.tempMin), yMax: getY(p.tempMax), readout: `${p.full}: <strong>${fmtTempExact(p.tempAvg)}</strong> (${fmtDec(p.tempMin)}…${fmtDec(p.tempMax)} °C)` }));
-          model = { ...f, points, initPoint: points.at(-1), zeroY: yMin < 0 && yMax > 0 ? getY(0) : null, ticks: [yMin, round1((yMin + yMax) / 2), yMax].map((v) => ({ y: getY(v), label: `${Number.isInteger(v) ? v : fmtDec(v)} °C` })), rightSummary: `10 vrk ka.: ${fmtTempExact(a)}` };
-          const area = `M ${points.map((p) => `${p.x.toFixed(1)},${p.yMax.toFixed(1)}`).join(" L ")} L ${[...points].reverse().map((p) => `${p.x.toFixed(1)},${p.yMin.toFixed(1)}`).join(" L ")} Z`;
-          seriesSvg = `<path d="${area}" fill="var(--accent)" opacity="0.16"/><polyline fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")}"/>${points.map((p) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.4" fill="var(--accent)"/>`).join("")}`;
-        }
-      } else if (metric === "wind") {
-        const a = avg(valid, (d) => d.windAvg);
-        const peak = valid.reduce((b, d) => { const v = d.gustMax ?? d.windMax; return !b || v >= b.v ? { v, s: d.short } : b; }, null);
-        const nowW = latest.wind ?? valid.at(-1)?.windAvg ?? null;
-        stats = [["Nyt", nowW !== null ? `${fmtDec(nowW)} m/s${latest.gust !== null ? ` (${Math.round(latest.gust)})` : ""}` : "–", "Tuorein havainto"], ["10 vrk keskituuli", a !== null ? `${fmtDec(a)} m/s` : "–", "Päiväkeskiarvo"], ["Voimakkain puuska", peak ? `${fmtDec(peak.v)} m/s` : "–", peak?.s || "Ei dataa"]];
-        if (valid.length) {
-          const yMax = (peak?.v || 0) <= 10 ? 10 : Math.ceil(peak.v / 5) * 5;
-          const getY = (v) => f.baseY - (v / yMax) * f.plotH;
-          const points = valid.map((p) => ({ ...p, x: f.getX(p.idx), y: getY(p.windAvg), yG: getY(p.gustMax ?? p.windMax), readout: `${p.full}: <strong>${fmtDec(p.windAvg)} m/s</strong> (puuska ${fmtDec(p.gustMax ?? p.windMax)} m/s)` }));
-          model = { ...f, points, initPoint: points.at(-1), ticks: [0, Math.round(yMax / 2), yMax].map((v) => ({ y: getY(v), label: `${v} m/s` })), rightSummary: `10 vrk ylin puuska: ${fmtDec(peak.v)} m/s` };
-          const line = points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
-          seriesSvg = `<path d="M ${points[0].x.toFixed(1)},${f.baseY} L ${line.replace(/ /g, " L ")} L ${points.at(-1).x.toFixed(1)},${f.baseY} Z" fill="var(--accent)" opacity="0.16"/><polyline fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3,3" opacity="0.6" points="${points.map((p) => `${p.x.toFixed(1)},${p.yG.toFixed(1)}`).join(" ")}"/><polyline fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${line}"/>${points.map((p) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.4" fill="var(--accent)"/>`).join("")}`;
-        }
-      } else if (metric === "rain") {
-        const total = valid.reduce((s, d) => s + d.rain, 0);
-        const peak = valid.reduce((b, d) => !b || d.rain >= b.rain ? d : b, null);
-        stats = [["30 vrk yhteensä", valid.length ? fmtMm(total) : "–", "Koko jakson kertymä"], ["Sateisin päivä", peak ? fmtMm(peak.rain) : "–", peak?.rain > 0 ? peak.short : "Ei sadetta"], ["Sadepäivät", valid.length ? `${valid.filter((d) => d.rain >= 0.2).length} pv` : "–", "≥ 0,2 mm sadetta"]];
-        if (valid.length) {
-          const yMax = peak.rain <= 5 ? 5 : peak.rain <= 10 ? 10 : Math.ceil(peak.rain / 5) * 5;
-          const getY = (v) => f.baseY - (v / yMax) * f.plotH;
-          const points = valid.map((p) => ({ ...p, x: f.getX(p.idx), y: getY(p.rain), readout: `${p.full}: <strong>${fmtMm(p.rain)}</strong>` }));
-          const init = peak.rain > 0 ? points.find((p) => p.idx === peak.idx) : points.at(-1);
-          model = { ...f, points, initPoint: init, ticks: [0, yMax / 2, yMax].map((v) => ({ y: getY(v), label: `${Number.isInteger(v) ? v : fmtDec(v)} mm` })), rightSummary: `30 vrk yht.: ${fmtMm(total)}` };
-          const barW = Math.max(6, Math.min(13, (f.plotW / days.length) * 0.68));
-          seriesSvg = points.map((p) => { const bh = p.rain > 0 ? Math.max(3, f.baseY - p.y) : 1.5; return `<rect x="${(p.x - barW / 2).toFixed(1)}" y="${(f.baseY - bh).toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="2.5" fill="var(--accent)" opacity="${p.rain > 0 ? "0.85" : "0.22"}"/>`; }).join("");
-        }
-      } else if (metric === "humidity") {
-        const a = avg(valid, (d) => d.rhAvg, 0), lo = valid.length ? Math.min(...valid.map((d) => d.rhMin)) : null, hi = valid.length ? Math.max(...valid.map((d) => d.rhMax)) : null;
-        const nowRh = latest.rh ?? valid.at(-1)?.rhAvg ?? null;
-        stats = [["Nyt", nowRh !== null ? `${nowRh} %` : "–", "Tuorein havainto"], ["30 vrk keskiarvo", a !== null ? `${a} %` : "–", "Päiväkeskiarvo"], ["Vaihteluväli", lo !== null ? `${lo}–${hi} %` : "–", "Alin ja ylin"]];
-        if (valid.length) {
-          const yMin = Math.min(60, Math.max(0, Math.floor((lo - 5) / 10) * 10));
-          const getY = (v) => f.baseY - ((v - yMin) / Math.max(100 - yMin, 10)) * f.plotH;
-          const points = valid.map((p) => ({ ...p, x: f.getX(p.idx), y: getY(p.rhAvg), yMin: getY(p.rhMin), yMax: getY(p.rhMax), readout: `${p.full}: <strong>${p.rhAvg} %</strong> (${p.rhMin}–${p.rhMax} %)` }));
-          model = { ...f, points, initPoint: points.at(-1), ticks: [yMin, Math.round((yMin + 100) / 2), 100].map((v) => ({ y: getY(v), label: `${v} %` })), rightSummary: `30 vrk ka.: ${a} %` };
-          const area = `M ${points.map((p) => `${p.x.toFixed(1)},${p.yMax.toFixed(1)}`).join(" L ")} L ${[...points].reverse().map((p) => `${p.x.toFixed(1)},${p.yMin.toFixed(1)}`).join(" L ")} Z`;
-          seriesSvg = `<path d="${area}" fill="var(--accent)" opacity="0.16"/><polyline fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")}"/>${points.map((p) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.7" fill="var(--accent)"/>`).join("")}`;
-        }
-      } else {
-        const curr = valid.at(-1)?.snow ?? null, first = valid[0]?.snow ?? null;
-        const peak = valid.reduce((b, d) => !b || d.snow >= b.snow ? d : b, null);
-        const diff = curr !== null && first !== null ? curr - first : null;
-        stats = [["Nyt", curr !== null ? `${curr} cm` : "–", "Tuorein havainto"], ["30 vrk ylin", peak ? `${peak.snow} cm` : "–", peak?.short || "Ei dataa"], ["30 vrk muutos", diff === null ? "–" : `${diff > 0 ? "+" : ""}${diff} cm`, "Alusta tähän päivään"]];
-        if (valid.length) {
-          const yMax = peak.snow <= 10 ? 10 : Math.ceil(peak.snow / 5) * 5;
-          const getY = (v) => f.baseY - (v / yMax) * f.plotH;
-          const points = valid.map((p) => ({ ...p, x: f.getX(p.idx), y: getY(p.snow), readout: `${p.full}: <strong>${p.snow} cm</strong>` }));
-          model = { ...f, points, initPoint: points.at(-1), ticks: [0, Math.round(yMax / 2), yMax].map((v) => ({ y: getY(v), label: `${v} cm` })), rightSummary: `30 vrk ylin: ${peak.snow} cm` };
-          const line = points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
-          seriesSvg = `<path d="M ${points[0].x.toFixed(1)},${f.baseY} L ${line.replace(/ /g, " L ")} L ${points.at(-1).x.toFixed(1)},${f.baseY} Z" fill="var(--accent)" opacity="0.18"/><polyline fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${line}"/>${points.map((p) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.7" fill="var(--accent)"/>`).join("")}`;
-        }
-      }
+      const { stats, model, seriesSvg } = OBS_METRIC_BUILDERS[metric]({ valid, days, latest: data.latest, f });
 
       const body = $("obs-modal-body");
       if (!model) {
@@ -3450,7 +3615,11 @@
         return;
       }
       const step = is10d ? 2 : 5;
-      const xLabels = days.map((d, i) => (i % step === 0 || i === days.length - 1) ? `<text x="${f.getX(i).toFixed(1)}" y="${f.H - 6}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${d.short}</text>` : "").join("");
+      const xLabels = days
+        .map((d, i) => (i % step === 0 || i === days.length - 1)
+          ? `<text x="${f.getX(i).toFixed(1)}" y="${f.H - 6}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${d.short}</text>`
+          : "")
+        .join("");
       body.innerHTML = renderStatsGrid(stats) + renderInteractiveChartSvg("obs-chart", model, seriesSvg, "Havaintograafi", xLabels);
       attachChartHover("obs-chart", model);
     }
@@ -3461,14 +3630,7 @@
       state.histLocKey = locKey;
       state.histMetric = metric;
 
-      const meta = {
-        temp: ["Lämpötila", "10 vrk", "vuorokauden lämpötila (°C)"],
-        wind: ["Tuuli", "10 vrk", "keskituuli ja puuskat (m/s)"],
-        rain: ["Sademäärä", "30 vrk", "vuorokauden sadekertymä (mm)"],
-        snow: ["Lumensyvyys", "30 vrk", "päivittäinen lumensyvyys (cm)"],
-        humidity: ["Ilmankosteus", "30 vrk", "suhteellinen kosteus (%)"]
-      }[metric];
-
+      const meta = OBS_METRIC_META[metric];
       $("obs-modal-title").textContent = `${meta[0]} – ${loc.shortName} (${meta[1]})`;
       $("obs-modal-sub").textContent = `${loc.stationTitle} · ${meta[2]}`;
       document.querySelectorAll("#obs-modal-metric-tabs .hist-modal-tab").forEach((b) => b.classList.toggle("active", b.dataset.metric === metric));
@@ -3478,14 +3640,14 @@
 
       try {
         const data = await getObsHistory(loc);
-        if (state.histLocKey !== locKey || state.histMetric !== metric) return;
+        if (getLoc(locKey) !== loc || state.histLocKey !== locKey || state.histMetric !== metric) return;
         const dist = data.distKm !== null ? ` (~${data.distKm} km)` : "";
         const supp = data.supplementNote ? ` · ${data.supplementNote}` : "";
         $("obs-modal-sub").textContent = `Havaintoasema: ${loc.stationTitle}${dist}${supp}`;
         renderObsHistory(data, metric);
       } catch (err) {
-        if (state.histLocKey === locKey && state.histMetric === metric) {
-          $("obs-modal-body").innerHTML = `<div class="status error">Havaintotilaston haku epäonnistui (${err.message}).</div>`;
+        if (getLoc(locKey) === loc && state.histLocKey === locKey && state.histMetric === metric) {
+          $("obs-modal-body").innerHTML = `<div class="status error">Havaintotilaston haku epäonnistui (${esc(err.message)}).</div>`;
         }
       }
     }
