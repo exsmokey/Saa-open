@@ -624,13 +624,26 @@
     .now-precip { color: var(--accent); font-weight: 700; }
     .now-details .wind-inline, .now-wind { font-weight: 700; color: var(--text-secondary); }
 
-    @container (max-width: 320px) {
-      .now-hour-col:nth-child(3) { display: none; }
-      .now-hours { gap: 2px; }
+    .grid[data-cols="3"] .card-now-strip { padding: 7px 9px; gap: 6px; }
+
+    @container (max-width: 340px) {
+      .card-now-strip .now-lead { gap: 5px; }
+      .card-now-strip .now-icon svg { width: 28px; height: 28px; }
+      .card-now-strip .now-temp { font-size: 1.16rem; }
+      .card-now-strip .now-divider { height: 28px; }
+      .card-now-strip .now-hours { gap: 2px; }
+      .card-now-strip .now-hour-col svg { width: 16px; height: 16px; }
+      .card-now-strip .now-hour-time { font-size: 0.5rem; }
+      .card-now-strip .now-hour-temp { font-size: 0.6rem; }
+      .card-now-strip .now-details { font-size: 0.62rem; }
     }
 
-    @container (max-width: 250px) {
-      .now-hours, .now-divider { display: none; }
+    @container (max-width: 265px) {
+      .card-now-strip .now-icon svg { width: 24px; height: 24px; }
+      .card-now-strip .now-temp { font-size: 1.04rem; }
+      .card-now-strip .now-divider { display: none; }
+      .card-now-strip .now-hour-col svg { width: 15px; height: 15px; }
+      .card-now-strip .now-details { font-size: 0.58rem; }
     }
 
     /* ================= FORECAST ROWS & HOURLY ACCORDION ================= */
