@@ -558,6 +558,21 @@
 
     .sun-pill { display: inline-flex; align-items: center; gap: 4px; color: var(--text-secondary); font-weight: 500; }
     .sun-pill svg { color: #f59e0b; }
+
+    .auto-loc-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.64rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 999px;
+      padding: 1px 7px;
+      line-height: 1.35;
+    }
+
+    .auto-loc-badge svg { width: 11px; height: 11px; }
     .supplement-note { color: var(--accent); font-weight: 600; }
     .slot-tools { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
 
@@ -741,8 +756,24 @@
     }
 
     .search-empty-box .search-scope,
-    .search-empty-box .search-ac-wrap { max-width: 340px; }
+    .search-empty-box .search-ac-wrap,
+    .search-empty-box .locate-btn { max-width: 340px; }
     .slot-search-drawer .search-scope { background: var(--card-bg); }
+
+    .locate-btn {
+      width: 100%;
+      background-color: var(--surface-2);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .slot-search-drawer .locate-btn { background-color: var(--card-bg); }
+    .locate-btn:hover { background-color: var(--accent-soft); border-color: var(--accent); }
+    .locate-btn:disabled:hover { background-color: var(--surface-2); border-color: var(--border); }
+    .slot-search-drawer .locate-btn:disabled:hover { background-color: var(--card-bg); }
 
     .scope-btn {
       flex: 1;
@@ -1045,6 +1076,10 @@
     }
 
     .install-modal { padding: 20px; max-width: 450px; gap: 14px; }
+    .privacy-modal { padding: 18px 20px; max-width: 520px; gap: 12px; }
+    .privacy-list { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+    .privacy-meta { font-size: 0.7rem; color: var(--muted); }
+    footer .link-btn { font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
     .hist-modal { padding: 18px; max-width: 640px; gap: 10px; }
 
     .hist-modal-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
@@ -1242,7 +1277,7 @@
       .temp-min { min-width: 1.75rem; font-size: 0.76rem; }
       .hourly-panel { padding: 8px 4px; }
       .hourly-meta { gap: 6px; font-size: 0.7rem; }
-      .hist-modal { padding: 14px 12px; }
+      .hist-modal, .privacy-modal { padding: 14px 12px; }
       .hist-modal-tab { padding: 5px 6px; font-size: 0.68rem; }
       .hist-stat-value { font-size: 0.88rem; }
     }
@@ -1404,7 +1439,8 @@
     </section>
 
     <footer>
-      Sääennuste: MET Norway / Open-Meteo · Säähavainnot &amp; sadetutka: Ilmatieteen laitos (avoin data) · POUTA © 2026
+      Sääennuste: MET Norway / Open-Meteo · Säähavainnot &amp; sadetutka: Ilmatieteen laitos (avoin data) · Paikannimi: BigDataCloud · POUTA © 2026 ·
+      <button type="button" class="link-btn" onclick="$('privacy-modal').classList.remove('hidden')">Tietosuoja</button>
     </footer>
 
     <div class="forecast-install-bar" id="forecast-install-section">
@@ -1484,6 +1520,34 @@
     </div>
   </div>
 
+  <!-- Tietosuojaseloste-modaali -->
+  <div class="modal-backdrop hidden" id="privacy-modal" onclick="if(event.target===this)closeModal('privacy-modal')">
+    <div class="modal-dialog privacy-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title">
+      <div class="hist-modal-header">
+        <div>
+          <h3 id="privacy-modal-title">Tietosuoja</h3>
+          <p class="hist-modal-sub">Miten POUTA käsittelee tietojasi</p>
+        </div>
+        <button type="button" class="btn btn-icon" onclick="closeModal('privacy-modal')" aria-label="Sulje">✕</button>
+      </div>
+      <div class="install-steps">
+        <p><strong>Ei seurantaa tai omaa palvelinta:</strong> POUTA toimii kokonaan selaimessasi. Sovellus ei käytä evästeitä, analytiikkaa, mainosverkostoja tai käyttäjätilejä, eikä kerää tietoja omalle palvelimelle.</p>
+        <p><strong>Sijaintitieto (valinnainen):</strong> Paikannus käynnistyy vain, kun painat <em>”Käytä nykyistä sijaintia”</em>. Sovellus pyytää karkeaa paikannusta ja pyöristää koordinaatit kahteen desimaaliin (noin 1 km tarkkuus) ennen tallennusta ja hakupyyntöjä. Jos lupa on sallittu, oma sijainti päivittyy taustalla vasta, kun siirryt vähintään 2 km. Luvan voi perua milloin tahansa selaimen asetuksista.</p>
+        <p><strong>Paikallinen tallennus:</strong> Valitsemasi paikkakunnat (mukaan lukien pyöristetyt koordinaatit), aktiivinen välilehti, sarakemäärä, hakualue ja teema tallennetaan vain laitteesi selaimen muistiin (localStorage). Voit poistaa tiedot poistamalla paikat sovelluksesta tai tyhjentämällä selaimen sivustotiedot.</p>
+        <p><strong>Ulkoiset rajapinnat:</strong> Säätietojen ja karttojen haku lähettää tavanomaisia verkkopyyntöjä (joissa näkyy laitteesi IP-osoite) sekä paikkakuntahaut tai pyöristetyt koordinaatit suoraan seuraaville palveluille:</p>
+        <ul class="privacy-list">
+          <li><strong>Open-Meteo</strong> – paikkakuntahaku ja sääennusteet</li>
+          <li><strong>Ilmatieteen laitos</strong> – säähavainnot, säävaroitukset ja sadetutka</li>
+          <li><strong>BigDataCloud</strong> – paikannimen haku paikannusta käytettäessä</li>
+          <li><strong>OpenStreetMap / OpenTopoMap</strong> – sadetutkan karttapohjat</li>
+          <li><strong>unpkg.com</strong> – Leaflet-karttakirjaston lataus</li>
+        </ul>
+      </div>
+      <p class="privacy-meta">Päivitetty: 25.12.2026</p>
+      <button type="button" class="btn" onclick="closeModal('privacy-modal')">Selvä</button>
+    </div>
+  </div>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
     "use strict";
@@ -1503,6 +1567,8 @@
       "Jyväskylä", "Vaasa", "Lahti", "Joensuu", "Lappeenranta", "Pori"
     ];
     const GEO_API_URL = "https://geocoding-api.open-meteo.com/v1/search";
+    const REVERSE_GEO_URL = "https://api.bigdatacloud.net/data/reverse-geocode-client";
+    const AUTO_LOC_MIN_MOVE_KM = 2;
     const FMI_WFS_URL = "https://opendata.fmi.fi/wfs?service=WFS&version=2.0.0&request=getFeature&storedquery_id=fmi::observations::weather::simple";
     const FMI_WMS_URL = "https://openwms.fmi.fi/geoserver/Radar/wms";
     const FMI_WMS_LAYER = "Radar:suomi_rr_eureffin";
@@ -1558,6 +1624,7 @@
 
     const ICO = {
       pin: `<svg class="inline-ico tab-pin" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`,
+      locate: `<svg class="inline-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>`,
       search: `<svg class="inline-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
       searchLg: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
       sunSm: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor" fill-opacity="0.3"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>`,
@@ -1602,11 +1669,14 @@
 
     const acMap = new WeakMap();
     let warningsSeq = 0;
+    let locateSeq = 0;
+    let autoLocateSeq = 0;
 
     /* ================= UTILITIES ================= */
     const $ = (id) => document.getElementById(id);
     const isNum = (v) => typeof v === "number" && !Number.isNaN(v);
     const round1 = (v) => Math.round(v * 10) / 10;
+    const roundCoord = (v) => Math.round(v * 100) / 100;
 
     const store = {
       get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
@@ -1665,6 +1735,14 @@
       : "Esim. Helsinki, Tukholma, Tokio...");
     const closeModal = (id) => $(id)?.classList.add("hidden");
 
+    const buildAutoBadge = (loc) => (loc.isAuto
+      ? `<span class="auto-loc-badge" data-auto-badge>${ICO.locate}Oma sijainti</span>`
+      : "");
+
+    function clearAutoBadge(key) {
+      [`card-${key}`, `obs-card-${key}`].forEach((id) => $(id)?.querySelector("[data-auto-badge]")?.remove());
+    }
+
     function formatGeoHit(hit) {
       const municipality = hit.admin3 && hit.admin3.toLowerCase() !== hit.name.toLowerCase() ? hit.admin3 : "";
       const admin1 = hit.admin1 && hit.admin1.toLowerCase() !== hit.name.toLowerCase() ? hit.admin1 : "";
@@ -1691,7 +1769,7 @@
       };
     }
 
-    function buildSlotLocation(key, lat, lon, displayName, shortName, city, admin1 = "", municipality = "", countryCode = "FI") {
+    function buildSlotLocation(key, lat, lon, displayName, shortName, city, admin1 = "", municipality = "", countryCode = "FI", isAuto = false) {
       const bbox = (dx, dy) => `bbox=${(lon - dx).toFixed(3)},${(lat - dy).toFixed(3)},${(lon + dx).toFixed(3)},${(lat + dy).toFixed(3)}`;
       return {
         key, lat, lon,
@@ -1701,6 +1779,7 @@
         municipality,
         admin1,
         countryCode,
+        isAuto: Boolean(isAuto),
         stationTitle: `${shortName} (lähin asema)`,
         stationSub: `${lat.toFixed(2)}°N, ${lon.toFixed(2)}°E`,
         fmiQuery: bbox(0.45, 0.30),
@@ -1717,7 +1796,8 @@
     function saveSlots() {
       const data = getSelected().map((l) => ({
         lat: l.lat, lon: l.lon, displayName: l.name, shortName: l.shortName,
-        city: l.city, admin1: l.admin1, municipality: l.municipality, countryCode: l.countryCode
+        city: l.city, admin1: l.admin1, municipality: l.municipality, countryCode: l.countryCode,
+        isAuto: Boolean(l.isAuto)
       }));
       store.set(STORAGE.slots, JSON.stringify(data));
       saveActiveTab();
@@ -1960,6 +2040,134 @@
       else s.timer = setTimeout(run, 250);
     }
 
+    function getCoarsePosition() {
+      return new Promise((resolve, reject) => {
+        if (!window.isSecureContext) {
+          return reject(new Error("Paikannus vaatii suojatun HTTPS-yhteyden."));
+        }
+        if (!navigator.geolocation) {
+          return reject(new Error("Selaimesi ei tue paikannusta."));
+        }
+        navigator.geolocation.getCurrentPosition(
+          ({ coords }) => resolve({
+            lat: roundCoord(coords.latitude),
+            lon: roundCoord(coords.longitude)
+          }),
+          (err) => {
+            const msgs = {
+              1: "Sijaintilupa on estetty. Voit sallia sen selaimen asetuksista.",
+              2: "Sijaintia ei saatu määritettyä juuri nyt.",
+              3: "Paikannus aikakatkaistiin. Yritä uudelleen."
+            };
+            reject(new Error(msgs[err.code] || "Paikannus epäonnistui."));
+          },
+          { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 }
+        );
+      });
+    }
+
+    async function getGeoPermissionState() {
+      if (!window.isSecureContext || !navigator.geolocation) return "unsupported";
+      try {
+        const status = await navigator.permissions?.query({ name: "geolocation" });
+        return status?.state || "unknown";
+      } catch {
+        return "unknown";
+      }
+    }
+
+    async function reverseGeocode(lat, lon) {
+      const fallback = {
+        name: "Oma sijainti",
+        latitude: lat,
+        longitude: lon,
+        admin1: "",
+        admin3: "",
+        country: "",
+        country_code: ""
+      };
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 5000);
+      try {
+        const url = `${REVERSE_GEO_URL}?latitude=${lat}&longitude=${lon}&localityLanguage=fi`;
+        const res = await fetch(url, { signal: ctrl.signal, cache: "no-store" });
+        if (!res.ok) return fallback;
+        const d = await res.json();
+        const city = (d.city || d.locality || "").trim() || "Oma sijainti";
+        const locality = (d.locality || "").trim();
+        return {
+          name: city,
+          latitude: lat,
+          longitude: lon,
+          admin1: (d.principalSubdivision || "").trim(),
+          admin3: locality && locality.toLowerCase() !== city.toLowerCase() ? locality : "",
+          country: (d.countryName || "").trim(),
+          country_code: (d.countryCode || "").trim().toUpperCase()
+        };
+      } catch {
+        return fallback;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function locateForSlot(key, btnEl = null) {
+      const seq = ++locateSeq;
+      const prevLoc = getLoc(key);
+      closeAllAutocomplete();
+      showSlotFeedback(key, "");
+
+      const setBusy = (busy) => {
+        if (!btnEl?.isConnected) return;
+        btnEl.disabled = busy;
+        const span = btnEl.querySelector("span");
+        if (span) span.textContent = busy ? "Paikannetaan..." : "Käytä nykyistä sijaintia";
+      };
+
+      setBusy(true);
+      try {
+        const { lat, lon } = await getCoarsePosition();
+        if (seq !== locateSeq || !state.slotKeys.includes(key) || getLoc(key) !== prevLoc) return;
+        const hit = await reverseGeocode(lat, lon);
+        if (seq !== locateSeq || !state.slotKeys.includes(key) || getLoc(key) !== prevLoc) return;
+        await applySelectedHit(key, hit, { isAuto: true });
+      } catch (err) {
+        if (seq === locateSeq && state.slotKeys.includes(key) && getLoc(key) === prevLoc) {
+          showSlotFeedback(key, err.message || "Paikannus epäonnistui.");
+        }
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function refreshAutoLocation() {
+      const loc = getSelected().find((l) => l.isAuto);
+      if (!loc) return;
+
+      const perm = await getGeoPermissionState();
+      if (perm === "denied") {
+        if (getLoc(loc.key) === loc && loc.isAuto) {
+          loc.isAuto = false;
+          saveSlots();
+          renderTabs();
+          clearAutoBadge(loc.key);
+        }
+        return;
+      }
+      if (perm !== "granted") return;
+
+      const seq = ++autoLocateSeq;
+      try {
+        const { lat, lon } = await getCoarsePosition();
+        if (seq !== autoLocateSeq || getLoc(loc.key) !== loc || !loc.isAuto) return;
+        if (haversineKm(loc.lat, loc.lon, lat, lon) < AUTO_LOC_MIN_MOVE_KM) return;
+
+        const hit = await reverseGeocode(lat, lon);
+        if (seq !== autoLocateSeq || getLoc(loc.key) !== loc || !loc.isAuto) return;
+        await applySelectedHit(loc.key, hit, { isAuto: true, select: false });
+      } catch {}
+    }
+
     /* ================= DYNAMIC SLOTS, COLUMNS & SEARCH UI ================= */
     function ensureSlotCardDom(key) {
       [["weather-grid", `card-${key}`], ["obs-grid", `obs-card-${key}`]].forEach(([gridId, cardId]) => {
@@ -1983,7 +2191,7 @@
         const loc = state.locations[key];
         const active = key === state.activeTab;
         const inner = loc
-          ? `${ICO.pin}<span>${esc(loc.shortName)}</span>`
+          ? `${loc.isAuto ? ICO.locate : ICO.pin}<span>${esc(loc.shortName)}</span>`
           : `${ICO.search}<span>Paikka ${i + 1}</span>`;
         return `<button type="button" class="tab-btn ${active ? "active" : ""}" data-tab="${key}" id="tab-${key}" onclick="selectLocationTab('${key}')">${inner}</button>`;
       }).join("");
@@ -2101,6 +2309,7 @@
           </form>
           <div class="ac-list hidden" role="listbox" aria-label="Paikkakuntaehdotukset"></div>
         </div>
+        <button type="button" class="btn locate-btn" onclick="locateForSlot('${key}',this)">${ICO.locate}<span>Käytä nykyistä sijaintia</span></button>
         <div class="search-feedback hidden"></div>
         <div class="quick-cities">
           ${getQuickCities(key).map((c) => `<button type="button" class="quick-city-chip" onclick="searchLocationForSlot('${key}','${c}')">${c}</button>`).join("")}
@@ -2255,15 +2464,24 @@
       stampUpdated();
     }
 
-    async function applySelectedHit(key, hit) {
+    async function applySelectedHit(key, hit, { isAuto = false, select = true } = {}) {
       if (!state.slotKeys.includes(key)) return;
+      if (isAuto) {
+        state.slotKeys.forEach((k) => {
+          if (k !== key && state.locations[k]?.isAuto) {
+            state.locations[k].isAuto = false;
+            clearAutoBadge(k);
+          }
+        });
+      }
+
       const info = formatGeoHit(hit);
       const loc = buildSlotLocation(
         key, hit.latitude, hit.longitude, info.displayName, hit.name,
-        hit.name, info.admin1, info.municipality, info.countryCode
+        hit.name, info.admin1, info.municipality, info.countryCode, isAuto
       );
 
-      closeAllAutocomplete();
+      if (select) closeAllAutocomplete();
       state.locations[key] = loc;
       delete state.editingSlots[key];
       delete state.weather[key];
@@ -2273,7 +2491,8 @@
       saveSlots();
       renderTabs();
       refreshIdleEmptySlots();
-      applyLocationSelection(key, true, true);
+      if (select) applyLocationSelection(key, true, true);
+      else updateLocationBadges(state.activeTab);
       setSlotLoading(loc);
 
       const tasks = [fetchLocationWeather(loc), loadWeatherWarnings()];
@@ -2284,7 +2503,7 @@
       renderForecastCard(loc);
       updateLocationBadges(state.activeTab);
       updateRadarMarkers();
-      recenterRadarMap();
+      if (select) recenterRadarMap();
       stampUpdated();
     }
 
@@ -2356,7 +2575,8 @@
             p.city || p.shortName || "",
             p.admin1 || "",
             p.municipality || "",
-            p.countryCode || "FI"
+            p.countryCode || "FI",
+            Boolean(p.isAuto)
           );
           state.slotKeys.push(key);
           state.locations[key] = loc;
@@ -2697,6 +2917,7 @@
       } else {
         loadAllWeather();
       }
+      refreshAutoLocation();
     }
 
     function toggleDay(rowEl) {
@@ -2945,7 +3166,7 @@
         <div class="card-header">
           <div class="card-title-area">
             <h2>${esc(loc.name)}</h2>
-            <div class="card-meta">${meta}</div>
+            <div class="card-meta">${buildAutoBadge(loc)}${meta}</div>
           </div>
           ${buildSlotTools(loc)}
         </div>
@@ -3300,6 +3521,7 @@
             <div class="card-title-area">
               <h2>${esc(loc.stationTitle)}</h2>
               <div class="card-meta">
+                ${buildAutoBadge(loc)}
                 <span>${distNote} · klo ${fmtTime(latest.time, true)}</span>
                 ${suppNote ? `<span class="supplement-note">· ${esc(suppNote)}</span>` : ""}
               </div>
@@ -3699,7 +3921,7 @@
       }
 
       if (e.key === "Escape") {
-        ["forecast-chart-modal", "obs-history-modal", "install-modal"].forEach(closeModal);
+        ["forecast-chart-modal", "obs-history-modal", "install-modal", "privacy-modal"].forEach(closeModal);
       } else if ((e.key === "Enter" || e.key === " ") && e.target?.matches?.('[role="button"][tabindex="0"]')) {
         e.preventDefault();
         e.target.click();
@@ -3710,6 +3932,7 @@
     initPwaSupport();
     initSavedPreferences();
     loadAllWeather();
+    refreshAutoLocation();
   </script>
 </body>
 </html>
