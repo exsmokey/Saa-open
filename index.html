@@ -601,7 +601,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: var(--surface-2);
+      background: linear-gradient(90deg, var(--accent-soft), transparent 42%), var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 8px 12px;
@@ -613,13 +613,14 @@
     .now-lead { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; flex-shrink: 0; }
     .now-icon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .now-meta { display: flex; flex-direction: column; line-height: 1.05; }
-    .now-label { font-size: 0.56rem; font-weight: 700; letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase; }
+    .now-label { display: inline-flex; align-items: center; gap: 4px; font-size: 0.56rem; font-weight: 700; letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase; }
+    .now-label::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background-color: var(--accent); flex-shrink: 0; }
     .now-temp { font-size: 1.38rem; font-weight: 800; letter-spacing: -0.025em; margin-top: 1px; }
     .now-divider { width: 1px; height: 34px; background-color: var(--border); flex-shrink: 0; }
-    .now-hours { display: flex; align-items: center; justify-content: space-evenly; flex: 1; min-width: 0; max-width: 240px; gap: 4px; }
+    .now-hours { display: flex; align-items: center; justify-content: space-evenly; flex: 1; min-width: 0; max-width: 240px; gap: 4px; opacity: 0.78; }
     .now-hour-col { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; line-height: 1.1; }
     .now-hour-time { font-size: 0.54rem; font-weight: 600; color: var(--muted); }
-    .now-hour-temp { font-size: 0.66rem; font-weight: 800; }
+    .now-hour-temp { font-size: 0.66rem; font-weight: 700; }
     .now-details { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 2px; min-width: 0; flex-shrink: 0; font-size: 0.7rem; line-height: 1.25; color: var(--text-secondary); white-space: nowrap; }
     .now-precip { color: var(--accent); font-weight: 700; }
     .now-details .wind-inline, .now-wind { font-weight: 700; color: var(--text-secondary); }
