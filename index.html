@@ -11,8 +11,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="POUTA">
   <link rel="icon" type="image/svg+xml" id="app-favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='pGrad' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2329a9f7'/%3E%3Cstop offset='55%25' stop-color='%231083e0'/%3E%3Cstop offset='100%25' stop-color='%230567c2'/%3E%3C/linearGradient%3E%3CradialGradient id='skyGlow' cx='68' cy='58' r='44' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%23d8f0ff' stop-opacity='0.78'/%3E%3Cstop offset='60%25' stop-color='%237ccbff' stop-opacity='0.28'/%3E%3Cstop offset='100%25' stop-color='%237ccbff' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='sunGrad' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffd21f'/%3E%3Cstop offset='55%25' stop-color='%23ff9e00'/%3E%3Cstop offset='100%25' stop-color='%23f76b00'/%3E%3C/linearGradient%3E%3ClinearGradient id='cloudGrad' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='100%25' stop-color='%23edf4fb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M18 50C18 19 40 7 64 7c26 0 44 18 44 43 0 12-5 22-12 30l-52 8v9c0 16-11 25-26 25Z' fill='url(%23pGrad)'/%3E%3Cpath d='M18 50C18 19 40 7 64 7c26 0 44 18 44 43 0 12-5 22-12 30l-52 8v9c0 16-11 25-26 25Z' fill='url(%23skyGlow)'/%3E%3Cpath d='M18 50C18 19 40 7 64 7c-18 2-28 15-28 41v48c0 14-7 23-18 26Z' fill='%230088d6' fill-opacity='0.34'/%3E%3Cg stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' opacity='0.88'%3E%3Cline x1='38' y1='50' x2='29' y2='50'/%3E%3Cline x1='40.3' y1='60.6' x2='32.2' y2='64.4'/%3E%3Cline x1='41.4' y1='37.5' x2='33.6' y2='33'/%3E%3Cline x1='50.5' y1='28.4' x2='46' y2='20.6'/%3E%3Cline x1='63' y1='25' x2='63' y2='16'/%3E%3Cline x1='75.5' y1='28.4' x2='80' y2='20.6'/%3E%3Cline x1='84.6' y1='37.5' x2='92.4' y2='33'/%3E%3Cline x1='88' y1='50' x2='97' y2='50'/%3E%3C/g%3E%3Ccircle cx='63' cy='50' r='20' fill='url(%23sunGrad)'/%3E%3Cpath d='M44 88V74.5c0-5.8 4.8-10.2 10.6-10.2 2.2 0 4.3.6 6 1.7C63.8 56.8 72.5 51 82.6 51c11.8 0 21 9 21 20.4 0 .6 0 1.2-.1 1.7 4.9 1.3 8.5 5.4 8.5 10.2 0 2.9-2.2 4.7-5.3 4.7Z' fill='url(%23cloudGrad)'/%3E%3C/svg%3E">
-  <link rel="apple-touch-icon" id="apple-touch-icon">
-  <link rel="manifest" id="app-manifest">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="manifest" href="./manifest.json">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <script>
     try {
@@ -94,7 +94,7 @@
     }
 
     /* ================= BASE & LAYOUT ================= */
-    html { font-size: 20px; scroll-behavior: smooth; }
+    html { font-size: 22px; scroll-behavior: smooth; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
@@ -273,7 +273,7 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
-      margin-bottom: 14px;
+      margin-top: 16px;
     }
 
     .stat-badge {
@@ -576,7 +576,7 @@
     .slot-tool-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
     .slot-tool-btn.clear-btn:hover { border-color: #dc2626; color: #dc2626; background: rgba(220, 38, 38, 0.08); }
 
-    /* Full-width "Nyt" strip matching preview */
+    /* Full-width "Nyt" strip */
     .card-now-strip {
       display: flex;
       align-items: center;
@@ -1195,6 +1195,7 @@
     .btn-install-bottom:hover { border-color: var(--accent); background-color: var(--accent-soft); color: var(--accent); }
 
     @media (max-width: 520px) {
+      html { font-size: 21px; }
       .hero-header { padding: calc(11px + env(safe-area-inset-top, 0px)) 12px 12px; }
       .container { padding: 12px 10px 0; }
       .app-logo { width: 36px; height: 36px; }
@@ -1204,7 +1205,7 @@
       .header-actions { gap: 6px; }
       .btn-hero { padding: 6px 10px; font-size: 0.72rem; }
       .btn-glass { width: 32px; height: 32px; }
-      .badges-bar { gap: 8px; margin-bottom: 10px; }
+      .badges-bar { gap: 8px; margin-top: 12px; }
       .stat-badge { padding: 10px 11px; gap: 7px; border-radius: 12px; }
       .badge-label { font-size: 0.74rem; }
       .badge-graph-link { font-size: 0.56rem; padding: 2px 6px; }
@@ -1226,9 +1227,10 @@
       .hist-link-hint { font-size: 0.56rem; }
       .obs-metric-val { font-size: 0.88rem; }
       .radar-map-wrap { height: 265px; }
-      .day-row { grid-template-columns: 1fr 1.45rem auto 4.6rem 0.65rem; gap: 4px; padding: 7px 2px; font-size: 0.78rem; }
-      .temp-max { min-width: 1.95rem; font-size: 0.82rem; }
-      .temp-min { min-width: 1.8rem; font-size: 0.76rem; }
+      .day-row { grid-template-columns: 1fr 1.35rem auto 4.35rem 0.6rem; gap: 3px; padding: 7px 2px; font-size: 0.78rem; }
+      .day-name-line .day-sub { display: block; margin-left: 0; font-size: 0.66rem; }
+      .temp-max { min-width: 1.85rem; font-size: 0.82rem; }
+      .temp-min { min-width: 1.75rem; font-size: 0.76rem; }
       .hourly-panel { padding: 8px 4px; }
       .hourly-meta { gap: 6px; font-size: 0.7rem; }
       .hist-modal { padding: 14px 12px; }
@@ -1265,6 +1267,20 @@
 
   <div class="container">
     <div id="warnings-container" class="hidden"></div>
+
+    <div class="nav-toolbar">
+      <nav class="location-tabs" id="location-tabs" aria-label="Paikkakuntavalinta"></nav>
+      <div class="cols-switcher hidden" id="cols-switcher" role="group" aria-label="Näytettävien paikkojen määrä rinnakkain">
+        <span class="cols-label" aria-hidden="true">Rinnakkain</span>
+        <div class="cols-group">
+          <button type="button" class="cols-btn" data-cols="1" onclick="setVisibleCols(1)" aria-pressed="false" title="Näytä 1 paikka kerrallaan">1</button>
+          <button type="button" class="cols-btn" data-cols="2" onclick="setVisibleCols(2)" aria-pressed="false" title="Näytä 2 paikkaa rinnakkain">2</button>
+          <button type="button" class="cols-btn" data-cols="3" onclick="setVisibleCols(3)" aria-pressed="false" title="Näytä 3 paikkaa rinnakkain">3</button>
+        </div>
+      </div>
+    </div>
+
+    <main class="grid" id="weather-grid" data-cols="1"></main>
 
     <div class="badges-bar" id="location-badges">
       <div class="stat-badge" id="badge-min-temp" role="button" tabindex="0" title="Klikkaa avataksesi 10 päivän lämpötilaennusteen graafin">
@@ -1305,20 +1321,6 @@
         </div>
       </div>
     </div>
-
-    <div class="nav-toolbar">
-      <nav class="location-tabs" id="location-tabs" aria-label="Paikkakuntavalinta"></nav>
-      <div class="cols-switcher hidden" id="cols-switcher" role="group" aria-label="Näytettävien paikkojen määrä rinnakkain">
-        <span class="cols-label" aria-hidden="true">Rinnakkain</span>
-        <div class="cols-group">
-          <button type="button" class="cols-btn" data-cols="1" onclick="setVisibleCols(1)" aria-pressed="false" title="Näytä 1 paikka kerrallaan">1</button>
-          <button type="button" class="cols-btn" data-cols="2" onclick="setVisibleCols(2)" aria-pressed="false" title="Näytä 2 paikkaa rinnakkain">2</button>
-          <button type="button" class="cols-btn" data-cols="3" onclick="setVisibleCols(3)" aria-pressed="false" title="Näytä 3 paikkaa rinnakkain">3</button>
-        </div>
-      </div>
-    </div>
-
-    <main class="grid" id="weather-grid" data-cols="1"></main>
 
     <section id="observations-section" class="hidden" aria-label="Säähavainnot">
       <div class="grid" id="obs-grid" data-cols="1"></div>
@@ -1696,24 +1698,6 @@
       if (!store.get(STORAGE.theme)) applyTheme(e.matches);
     });
 
-    function setManifestWithIcons(icons) {
-      const el = $("app-manifest");
-      if (!el) return;
-      const manifest = {
-        name: "POUTA – Selkeä sää yhdellä vilkaisulla",
-        short_name: "POUTA",
-        description: "10 päivän sääennuste, Ilmatieteen laitoksen säähavainnot ja sadetutka.",
-        start_url: window.location.href.split("#")[0],
-        scope: "./",
-        display: "standalone",
-        background_color: "#071226",
-        theme_color: "#08327a",
-        orientation: "portrait-primary",
-        icons
-      };
-      el.href = `data:application/manifest+json;charset=utf-8,${encodeURIComponent(JSON.stringify(manifest))}`;
-    }
-
     function updateInstallVisibility() {
       $("forecast-install-section")?.classList.toggle("hidden", state.view !== "forecast" || state.isStandalone);
     }
@@ -1722,26 +1706,6 @@
       const href = $("app-favicon")?.getAttribute("href");
       if (href) {
         document.querySelectorAll("img.app-logo").forEach((img) => { img.src = href; });
-        setManifestWithIcons([{ src: href, sizes: "any", type: "image/svg+xml", purpose: "any" }]);
-        const img = new Image();
-        img.onload = () => {
-          const toPng = (sz) => {
-            const c = Object.assign(document.createElement("canvas"), { width: sz, height: sz });
-            const ctx = c.getContext("2d");
-            const grad = ctx.createLinearGradient(0, 0, sz, sz);
-            grad.addColorStop(0, "#041c47");
-            grad.addColorStop(1, "#0f56c2");
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, sz, sz);
-            const pad = sz * 0.14;
-            ctx.drawImage(img, pad, pad, sz - pad * 2, sz - pad * 2);
-            return c.toDataURL("image/png");
-          };
-          const apple = $("apple-touch-icon");
-          if (apple) apple.href = toPng(180);
-          setManifestWithIcons([192, 512].map((s) => ({ src: toPng(s), sizes: `${s}x${s}`, type: "image/png", purpose: "any maskable" })));
-        };
-        img.src = href;
       }
 
       state.isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
