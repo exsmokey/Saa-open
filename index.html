@@ -619,6 +619,38 @@
 
     .search-empty-title { font-size: 0.96rem; font-weight: 800; }
     .search-empty-desc { font-size: 0.78rem; color: var(--muted); max-width: 340px; line-height: 1.4; }
+
+    .search-scope {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      width: 100%;
+    }
+
+    .search-empty-box .search-scope { max-width: 340px; }
+    .slot-search-drawer .search-scope { background: var(--card-bg); }
+
+    .scope-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .scope-btn:hover:not(.active) { color: var(--text); background: var(--surface-3); }
+    .scope-btn.active { background: var(--accent); color: var(--btn-text); }
+
     .search-ac-wrap { position: relative; width: 100%; }
     .search-empty-box .search-ac-wrap { max-width: 340px; }
     .search-loc-form { display: flex; gap: 6px; width: 100%; }
@@ -1345,6 +1377,7 @@
       slots: "weather_selected_locations_v1",
       tab: "weather_active_tab_v1",
       cols: "weather_grid_cols_v1",
+      scope: "weather_search_scope_v1",
       theme: "weather_theme"
     };
     const QUICK_CITIES = ["Helsinki", "Tampere", "Turku", "Oulu", "Rovaniemi", "Kuopio"];
@@ -1408,6 +1441,7 @@
       activeTab: "loc1",
       recentTabs: [...SLOT_KEYS],
       cols: 3,
+      searchScope: "world",
       installPrompt: null,
       isStandalone: false
     };
@@ -1452,6 +1486,7 @@
     };
     const fmtMm = (v) => `${fmtDec(isNum(v) ? v : 0, 1)} mm`;
     const toIsoNoMs = (ms) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, "Z");
+    const makeGeoCacheKey = (query) => `${state.searchScope}:${query.trim().toLowerCase()}`;
 
     const slugifyFi = (s) => (s || "")
       .toLowerCase().trim()
@@ -1668,17 +1703,55 @@
     function getAcState(wrap) {
       let s = acMap.get(wrap);
       if (!s) {
-        s = { timer: null, ctrl: null, results: [], activeIdx: -1, lastQuery: "" };
+        s = { timer: null, ctrl: null, results: [], activeIdx: -1, lastKey: "" };
         acMap.set(wrap, s);
       }
       return s;
     }
 
     async function fetchGeoResults(query, signal = undefined) {
-      const res = await fetch(`${GEO_API_URL}?name=${encodeURIComponent(query)}&count=8&language=fi&format=json`, { signal, cache: "no-store" });
+      const onlyFi = state.searchScope === "fi";
+      const count = onlyFi ? 12 : 8;
+      const scopeParam = onlyFi ? "&countryCode=FI" : "";
+      const res = await fetch(`${GEO_API_URL}?name=${encodeURIComponent(query)}&count=${count}&language=fi&format=json${scopeParam}`, { signal, cache: "no-store" });
       if (!res.ok) throw new Error();
       const { results = [] } = await res.json();
-      return [...results].sort((a, b) => (b.country_code === "FI") - (a.country_code === "FI")).slice(0, 6);
+      const list = onlyFi ? results.filter((r) => r.country_code === "FI") : results;
+      return [...list].sort((a, b) => (b.country_code === "FI") - (a.country_code === "FI")).slice(0, 6);
+    }
+
+    function setSearchScope(scope, triggerEl = null) {
+      const next = scope === "fi" ? "fi" : "world";
+      if (state.searchScope === next) return;
+      state.searchScope = next;
+      store.set(STORAGE.scope, next);
+
+      document.querySelectorAll(".scope-btn").forEach((b) => {
+        const active = b.dataset.scope === next;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+
+      const emptyPh = next === "fi" ? "Esim. Helsinki, Tampere, Oulu..." : "Esim. Helsinki, Tukholma, Tokio...";
+      document.querySelectorAll(".search-empty-box .search-loc-input").forEach((inp) => { inp.placeholder = emptyPh; });
+
+      const container = triggerEl?.closest(".search-empty-box, .slot-search-drawer");
+      const activeWrap = container?.querySelector(".search-ac-wrap");
+      const activeInput = activeWrap?.querySelector(".search-loc-input");
+
+      document.querySelectorAll(".search-ac-wrap").forEach((w) => {
+        const s = getAcState(w);
+        s.ctrl?.abort();
+        clearTimeout(s.timer);
+        s.results = [];
+        s.lastKey = "";
+        s.activeIdx = -1;
+        if (w !== activeWrap) closeAutocomplete(w);
+      });
+
+      if (activeInput && activeInput.value.trim().length >= 2) {
+        scheduleAutocomplete(activeInput, true);
+      }
     }
 
     function closeAutocomplete(wrap) {
@@ -1733,11 +1806,12 @@
       });
     }
 
-    function scheduleAutocomplete(input) {
+    function scheduleAutocomplete(input, immediate = false) {
       const wrap = input.closest(".search-ac-wrap");
       if (!wrap) return;
       const idx = Number(wrap.dataset.slot);
       const query = input.value.trim();
+      const cacheKey = makeGeoCacheKey(query);
       const s = getAcState(wrap);
 
       showSlotFeedback(idx, "");
@@ -1747,15 +1821,15 @@
 
       if (query.length < 2) {
         s.results = [];
-        s.lastQuery = "";
+        s.lastKey = "";
         return closeAutocomplete(wrap);
       }
 
-      if (query.toLowerCase() === s.lastQuery && s.results.length) {
+      if (cacheKey === s.lastKey && s.results.length) {
         return renderAcList(wrap, s.results);
       }
 
-      s.timer = setTimeout(async () => {
+      const run = async () => {
         const ctrl = new AbortController();
         s.ctrl = ctrl;
         renderAcList(wrap, [], "Haetaan paikkakuntia...");
@@ -1763,13 +1837,21 @@
           const results = await fetchGeoResults(query, ctrl.signal);
           if (ctrl.signal.aborted || !wrap.isConnected) return;
           s.results = results;
-          s.lastQuery = query.toLowerCase();
-          if (!results.length) renderAcList(wrap, [], `Ei tuloksia haulle "${query}"`);
-          else renderAcList(wrap, results);
+          s.lastKey = cacheKey;
+          if (!results.length) {
+            renderAcList(wrap, [], state.searchScope === "fi"
+              ? `Ei tuloksia Suomesta haulle "${query}"`
+              : `Ei tuloksia haulle "${query}"`);
+          } else {
+            renderAcList(wrap, results);
+          }
         } catch (err) {
           if (err.name !== "AbortError") closeAutocomplete(wrap);
         }
-      }, 250);
+      };
+
+      if (immediate) run();
+      else s.timer = setTimeout(run, 250);
     }
 
     /* ================= SLOT, COLUMNS & SEARCH UI ================= */
@@ -1803,18 +1885,25 @@
       return QUICK_CITIES.filter((c) => !used.has(c.toLowerCase())).slice(0, 4);
     }
 
-    const buildSearchForm = (idx, val, placeholder) => `
-      <div class="search-ac-wrap" data-slot="${idx}">
-        <form class="search-loc-form" onsubmit="event.preventDefault();event.stopPropagation();searchLocationForSlot(${idx},this.querySelector('input').value,this)">
-          <input type="text" class="search-loc-input" value="${esc(val)}" placeholder="${placeholder}" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-label="Paikkakunnan nimi">
-          <button type="submit" class="btn">Hae</button>
-        </form>
-        <div class="ac-list hidden" role="listbox" aria-label="Paikkakuntaehdotukset"></div>
-      </div>
-      <div class="search-feedback hidden"></div>
-      <div class="quick-cities">
-        ${getQuickCities(idx).map((c) => `<button type="button" class="quick-city-chip" onclick="searchLocationForSlot(${idx},'${c}')">${c}</button>`).join("")}
-      </div>`;
+    const buildSearchForm = (idx, val, placeholder) => {
+      const fi = state.searchScope === "fi";
+      return `
+        <div class="search-scope" role="group" aria-label="Hakualue">
+          <button type="button" class="scope-btn ${fi ? "active" : ""}" data-scope="fi" onmousedown="event.preventDefault()" onclick="setSearchScope('fi',this)" aria-pressed="${fi}">🇫🇮 Vain Suomi</button>
+          <button type="button" class="scope-btn ${!fi ? "active" : ""}" data-scope="world" onmousedown="event.preventDefault()" onclick="setSearchScope('world',this)" aria-pressed="${!fi}">🌍 Koko maailma</button>
+        </div>
+        <div class="search-ac-wrap" data-slot="${idx}">
+          <form class="search-loc-form" onsubmit="event.preventDefault();event.stopPropagation();searchLocationForSlot(${idx},this.querySelector('input').value,this)">
+            <input type="text" class="search-loc-input" value="${esc(val)}" placeholder="${placeholder}" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-label="Paikkakunnan nimi">
+            <button type="submit" class="btn">Hae</button>
+          </form>
+          <div class="ac-list hidden" role="listbox" aria-label="Paikkakuntaehdotukset"></div>
+        </div>
+        <div class="search-feedback hidden"></div>
+        <div class="quick-cities">
+          ${getQuickCities(idx).map((c) => `<button type="button" class="quick-city-chip" onclick="searchLocationForSlot(${idx},'${c}')">${c}</button>`).join("")}
+        </div>`;
+    };
 
     const buildSlotTools = (loc) => `
       <span class="slot-tools" onclick="event.stopPropagation()">
@@ -1859,6 +1948,7 @@
 
     function renderEmptySlot(idx) {
       const key = SLOT_KEYS[idx];
+      const ph = state.searchScope === "fi" ? "Esim. Helsinki, Tampere, Oulu..." : "Esim. Helsinki, Tukholma, Tokio...";
       const html = `
         <div class="card-header">
           <div class="card-title-area">
@@ -1870,7 +1960,7 @@
           <div class="search-empty-icon" aria-hidden="true">🔍</div>
           <div class="search-empty-title">Valitse paikkakunta</div>
           <p class="search-empty-desc">Hae kaupunki, kunta tai kylä nähdäksesi 10 päivän ennusteen, säähavainnot ja sijainnin sadetutkassa.</p>
-          ${buildSearchForm(idx, "", "Esim. Helsinki, Tampere, Oulu...")}
+          ${buildSearchForm(idx, "", ph)}
         </div>`;
       [`card-${key}`, `obs-card-${key}`].forEach((id) => { const el = $(id); if (el) el.innerHTML = html; });
     }
@@ -2001,7 +2091,7 @@
         if (ac.activeIdx >= 0 && ac.results[ac.activeIdx]) {
           return applySelectedHit(idx, ac.results[ac.activeIdx]);
         }
-        if (ac.lastQuery === query.toLowerCase() && ac.results.length) {
+        if (ac.lastKey === makeGeoCacheKey(query) && ac.results.length) {
           return applySelectedHit(idx, ac.results[0]);
         }
         closeAutocomplete(wrap);
@@ -2013,7 +2103,11 @@
 
       try {
         const results = await fetchGeoResults(query);
-        if (!results.length) return showSlotFeedback(idx, `Paikkakuntaa "${query}" ei löytynyt.`);
+        if (!results.length) {
+          return showSlotFeedback(idx, state.searchScope === "fi"
+            ? `Paikkakuntaa "${query}" ei löytynyt Suomesta.`
+            : `Paikkakuntaa "${query}" ei löytynyt.`);
+        }
         await applySelectedHit(idx, results[0]);
       } catch {
         showSlotFeedback(idx, "Haku epäonnistui. Tarkista verkkoyhteys.");
@@ -2023,6 +2117,9 @@
     }
 
     function initSavedPreferences() {
+      const savedScope = store.get(STORAGE.scope);
+      state.searchScope = savedScope === "fi" || savedScope === "world" ? savedScope : "world";
+
       try {
         const parsed = JSON.parse(store.get(STORAGE.slots) || "[]");
         if (Array.isArray(parsed)) {
@@ -3137,7 +3234,7 @@
       closeAllAutocomplete(wrap);
       if (e.target.matches?.(".search-loc-input") && wrap) {
         const s = getAcState(wrap);
-        if (s.results.length && e.target.value.trim().toLowerCase() === s.lastQuery) {
+        if (s.results.length && makeGeoCacheKey(e.target.value) === s.lastKey) {
           renderAcList(wrap, s.results);
         }
       }
@@ -3153,7 +3250,9 @@
         if (hit) applySelectedHit(Number(wrap.dataset.slot), hit);
         return;
       }
-      if (!e.target.closest?.(".search-ac-wrap")) closeAllAutocomplete();
+      if (!e.target.closest?.(".search-ac-wrap") && !e.target.closest?.(".search-scope")) {
+        closeAllAutocomplete();
+      }
     }, true);
 
     document.addEventListener("keydown", (e) => {
