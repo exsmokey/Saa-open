@@ -613,7 +613,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
 
     .now-lead { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; flex-shrink: 0; }
@@ -621,15 +621,47 @@
     .now-meta { display: flex; flex-direction: column; line-height: 1.05; }
     .now-label { display: inline-flex; align-items: center; gap: 4px; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase; }
     .now-label::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background-color: var(--accent); flex-shrink: 0; }
-    .now-temp { font-size: 1.62rem; font-weight: 800; letter-spacing: -0.025em; margin-top: 2px; }
+    .now-temp { font-size: 1.66rem; font-weight: 800; letter-spacing: -0.025em; margin-top: 2px; }
 
-    .now-details { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 2px; min-width: 0; flex-shrink: 0; font-size: 0.78rem; line-height: 1.25; color: var(--text-secondary); white-space: nowrap; }
-    .now-precip { color: var(--accent); font-weight: 700; }
-    .now-details .wind-inline, .now-wind { font-weight: 700; color: var(--text-secondary); }
+    .now-top-divider {
+      width: 1px;
+      align-self: stretch;
+      min-height: 38px;
+      background-color: var(--border);
+      flex-shrink: 0;
+    }
+
+    .now-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, auto));
+      gap: 16px;
+      align-items: start;
+      justify-items: center;
+      flex-shrink: 0;
+    }
+
+    .now-metric-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 2px;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .now-metric-label { font-size: 0.6rem; font-weight: 600; color: var(--muted); }
+    .now-metric-val { font-size: 0.84rem; font-weight: 800; color: var(--text); }
+    .now-metric-val.is-precip { color: var(--accent); }
+    .now-metric-val.is-dry { color: var(--muted); font-weight: 700; }
+    .now-metric-sub { display: inline-flex; align-items: center; justify-content: center; height: 16px; color: var(--text-secondary); }
+    .now-metric-sub.is-precip { color: var(--accent); }
+    .now-metric-sub.is-dry { color: var(--muted); opacity: 0.45; }
+    .now-metric-sub svg { width: 14px; height: 14px; display: block; }
 
     .now-hours {
       display: grid;
-      grid-template-columns: repeat(9, minmax(34px, 1fr));
+      grid-template-columns: repeat(9, minmax(32px, 1fr));
       gap: 2px;
       padding-top: 9px;
       border-top: 1px solid var(--border);
@@ -650,13 +682,26 @@
     .now-hour-time { font-size: 0.6rem; font-weight: 600; color: var(--muted); }
     .now-hour-temp { font-size: 0.72rem; font-weight: 700; }
     .now-hour-precip { font-size: 0.56rem; font-weight: 700; color: var(--accent); min-height: 0.72rem; line-height: 0.72rem; }
-    .now-hour-wind { display: inline-flex; align-items: center; gap: 1px; font-size: 0.56rem; font-weight: 600; color: var(--muted); margin-top: 1px; }
-    .now-hour-wind svg { width: 9px; height: 9px; flex-shrink: 0; }
+    .now-hour-wind-spd { font-size: 0.58rem; font-weight: 700; color: var(--text-secondary); margin-top: 1px; }
+    .now-hour-wind-dir { display: inline-flex; align-items: center; justify-content: center; color: var(--muted); height: 11px; }
+    .now-hour-wind-dir svg { width: 10px; height: 10px; display: block; }
 
     @container (max-width: 340px) {
-      .now-icon svg { width: 34px; height: 34px; }
-      .now-temp { font-size: 1.42rem; }
-      .now-details { font-size: 0.72rem; }
+      .now-top { gap: 8px; }
+      .now-lead { gap: 7px; }
+      .now-icon svg { width: 32px; height: 32px; }
+      .now-temp { font-size: 1.38rem; }
+      .now-metrics { gap: 10px; }
+      .now-metric-label { font-size: 0.54rem; }
+      .now-metric-val { font-size: 0.74rem; }
+    }
+
+    @container (max-width: 270px) {
+      .now-top-divider { display: none; }
+      .now-icon svg { width: 28px; height: 28px; }
+      .now-temp { font-size: 1.24rem; }
+      .now-metrics { gap: 8px; }
+      .now-metric-val { font-size: 0.68rem; }
     }
 
     /* ================= FORECAST ROWS & HOURLY ACCORDION ================= */
@@ -3354,15 +3399,26 @@
       }).join("");
 
       const nowCode = current?.weather_code ?? daily.weather_code[0];
-      const nowPrecip = isNum(current?.precipitation) ? current.precipitation : 0;
-      const nowSnow = isNum(current?.snowfall) ? current.snowfall : 0;
+      const nowDate = new Date();
+      const todayKey = FMT.dateKeyHel.format(nowDate);
+      const nowH = parseInt(FMT.hourHel.format(nowDate), 10) % 24;
+      const curHourObj = (hourlyByDate[todayKey] || []).find((h) => parseInt(h.time, 10) === nowH);
+
+      const nowPrecip = isNum(curHourObj?.precip) ? curHourObj.precip : (isNum(current?.precipitation) ? current.precipitation : 0);
+      const nowSnow = isNum(curHourObj?.snow) ? curHourObj.snow : (isNum(current?.snowfall) ? current.snowfall : 0);
+      const nowHasPrecip = nowPrecip >= 0.1;
       const nowIsSnow = nowSnow >= 0.1 || (nowCode >= 71 && nowCode <= 77) || nowCode === 85 || nowCode === 86;
-      const nowPrecipHtml = nowPrecip >= 0.1
-        ? `<span class="precip-inline now-precip${nowIsSnow ? " snow-tag" : ""}">${nowIsSnow ? ICO.snow : ICO.drop}${fmtMm(nowPrecip)}</span>`
-        : "";
-      const nowWindHtml = isNum(current?.wind_speed_10m)
-        ? fmtWindCompact(current.wind_speed_10m, current.wind_gusts_10m, current.wind_direction_10m)
-        : `<span class="now-wind">–</span>`;
+
+      const nowWindSpd = current?.wind_speed_10m;
+      const nowWindGust = current?.wind_gusts_10m;
+      const nowWindDir = current?.wind_direction_10m;
+      let nowWindText = "–";
+      if (isNum(nowWindSpd)) {
+        const s = Math.round(nowWindSpd);
+        const g = isNum(nowWindGust) ? Math.round(nowWindGust) : s;
+        nowWindText = g >= s + 2 ? `${s} (${g}) m/s` : `${s} m/s`;
+      }
+      const nowWindArrowHtml = isNum(nowWindSpd) ? getWindArrowSvg(nowWindDir, 14) : "";
 
       const nextHours = getNextHours(hourlyByDate, 9);
       const nextHoursHtml = nextHours.length ? `
@@ -3371,16 +3427,45 @@
             const wSpd = h.wind ?? h.windSpeed ?? h.wind_speed_10m;
             const wDir = h.windDir ?? h.windDirection ?? h.wind_direction_10m;
             const pStr = isNum(h.precip) && h.precip >= 0.1 ? h.precip.toFixed(1).replace(".", ",") : "";
-            const wHtml = isNum(wSpd) ? `${getWindArrowSvg(wDir, 9)}<span>${Math.round(wSpd)}</span>` : "–";
+            const wSpdStr = isNum(wSpd) ? Math.round(wSpd) : "–";
+            const wDirSvg = isNum(wSpd) ? getWindArrowSvg(wDir, 10) : "";
             return `
             <div class="now-hour-col" title="${h.time} – ${getWeatherText(h.code, h.precip, h.snow)}">
               <span class="now-hour-time">${h.time.slice(0, 2)}</span>
               ${getWeatherSvg(h.code, 20, h.precip, h.snow)}
               <span class="now-hour-temp ${tempClass(h.temp)}">${fmtTemp(h.temp)}</span>
               <span class="now-hour-precip">${pStr}</span>
-              <span class="now-hour-wind">${wHtml}</span>
+              <span class="now-hour-wind-spd">${wSpdStr}</span>
+              <span class="now-hour-wind-dir">${wDirSvg}</span>
             </div>`;
           }).join("")}
+        </div>` : "";
+
+      const nowStripHtml = isNum(current?.temperature_2m) ? `
+        <div class="card-now-strip" title="${esc(getWeatherText(nowCode, nowPrecip, nowSnow))}">
+          <div class="now-top">
+            <div class="now-lead">
+              <span class="now-icon">${getWeatherSvg(nowCode, 40, nowPrecip, nowSnow)}</span>
+              <div class="now-meta">
+                <span class="now-label">NYT</span>
+                <span class="now-temp ${tempClass(current.temperature_2m)}">${fmtTemp(current.temperature_2m)}</span>
+              </div>
+            </div>
+            <span class="now-top-divider" aria-hidden="true"></span>
+            <div class="now-metrics">
+              <div class="now-metric-col">
+                <span class="now-metric-label">Sade (1 h)</span>
+                <span class="now-metric-val ${nowHasPrecip ? "is-precip" : "is-dry"}">${fmtMm(nowPrecip)}</span>
+                <span class="now-metric-sub ${nowHasPrecip ? "is-precip" : "is-dry"}${nowIsSnow ? " snow-tag" : ""}">${nowIsSnow ? ICO.snow : ICO.drop}</span>
+              </div>
+              <div class="now-metric-col">
+                <span class="now-metric-label">Tuuli</span>
+                <span class="now-metric-val">${nowWindText}</span>
+                <span class="now-metric-sub">${nowWindArrowHtml}</span>
+              </div>
+            </div>
+          </div>
+          ${nextHoursHtml}
         </div>` : "";
 
       const nowStripHtml = isNum(current?.temperature_2m) ? `
