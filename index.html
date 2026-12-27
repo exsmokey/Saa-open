@@ -3399,10 +3399,10 @@
       }).join("");
 
       const nowCode = current?.weather_code ?? daily.weather_code[0];
-      const nowDate = new Date();
-      const todayKey = FMT.dateKeyHel.format(nowDate);
-      const nowH = parseInt(FMT.hourHel.format(nowDate), 10) % 24;
-      const curHourObj = (hourlyByDate[todayKey] || []).find((h) => parseInt(h.time, 10) === nowH);
+      const _nowDate = new Date();
+      const _nowTodayKey = FMT.dateKeyHel.format(_nowDate);
+      const _nowH = parseInt(FMT.hourHel.format(_nowDate), 10) % 24;
+      const curHourObj = (hourlyByDate[_nowTodayKey] || []).find((h) => parseInt(h.time, 10) === _nowH);
 
       const nowPrecip = isNum(curHourObj?.precip) ? curHourObj.precip : (isNum(current?.precipitation) ? current.precipitation : 0);
       const nowSnow = isNum(curHourObj?.snow) ? curHourObj.snow : (isNum(current?.snowfall) ? current.snowfall : 0);
@@ -3468,23 +3468,6 @@
           ${nextHoursHtml}
         </div>` : "";
 
-      const nowStripHtml = isNum(current?.temperature_2m) ? `
-        <div class="card-now-strip" title="${esc(getWeatherText(nowCode, nowPrecip, nowSnow))}">
-          <div class="now-top">
-            <div class="now-lead">
-              <span class="now-icon">${getWeatherSvg(nowCode, 40, nowPrecip, nowSnow)}</span>
-              <div class="now-meta">
-                <span class="now-label">NYT</span>
-                <span class="now-temp ${tempClass(current.temperature_2m)}">${fmtTemp(current.temperature_2m)}</span>
-              </div>
-            </div>
-            <div class="now-details">
-              ${nowPrecipHtml}
-              ${nowWindHtml}
-            </div>
-          </div>
-          ${nextHoursHtml}
-        </div>` : "";
 
       const sun = fmtSunInfo(daily.sunrise?.[0], daily.sunset?.[0]);
       const today = new Date();
