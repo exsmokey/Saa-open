@@ -3425,7 +3425,7 @@
         <div class="now-hours" aria-label="Seuraavat 9 tuntia">
           ${nextHours.map((h) => {
             const wSpd = h.wind ?? h.windSpeed ?? h.wind_speed_10m;
-            const wDir = h.windDir ?? h.windDirection ?? h.wind_direction_10m;
+            const wDir = h.dir ?? h.windDir ?? h.wdir ?? h.dir ?? h.wind_dir ?? h.windDirection ?? h.wind_direction_10m;
             const pStr = isNum(h.precip) && h.precip >= 0.1 ? h.precip.toFixed(1).replace(".", ",") : "";
             const wSpdStr = isNum(wSpd) ? Math.round(wSpd) : "–";
             const wDirSvg = isNum(wSpd) ? getWindArrowSvg(wDir, 10) : "";
