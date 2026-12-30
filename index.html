@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fi">
 <head>
   <meta charset="UTF-8">
@@ -1409,7 +1409,206 @@
       .hist-modal-tab { padding: 5px 6px; font-size: 0.68rem; }
       .hist-stat-value { font-size: 0.88rem; }
     }
-  </style>
+  
+    /* Klikattava NYT-kortti */
+    .card-now-strip[data-p10-key] {
+      cursor: pointer;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+    }
+    .card-now-strip[data-p10-key]:hover,
+    .card-now-strip[data-p10-key]:focus-visible {
+      border-color: var(--accent, #1261d1);
+      box-shadow: 0 4px 14px rgba(18, 97, 209, 0.12);
+      outline: none;
+    }
+    .card-now-strip[data-p10-key]:active {
+      transform: scale(0.995);
+    }
+
+    /* 10 vrk Bento-modaali (7+1 A) */
+    .p10-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(15, 27, 51, 0.48);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    .p10-backdrop.is-open { display: flex; }
+
+    .p10-modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--bg, #f4f7fc);
+      color: var(--text, #0f1b33);
+      border: 1px solid var(--border, #dde6f2);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(15, 27, 51, 0.24);
+      font-variant-numeric: tabular-nums;
+      animation: p10In 0.18s ease-out;
+    }
+    @keyframes p10In {
+      from { opacity: 0; transform: translateY(8px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .p10-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .p10-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    .p10-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border, #dde6f2);
+      background: var(--surface, #ffffff);
+      color: var(--text, #0f1b33);
+      font-size: 1rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: border-color 0.15s ease;
+    }
+    .p10-close:hover { border-color: var(--accent, #1261d1); }
+
+    .p10-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .p10-kpi {
+      background: var(--surface, #ffffff);
+      border: 1px solid var(--border, #e2e8f0);
+      border-radius: 14px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .p10-kpi-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted, #64748b);
+    }
+    .p10-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .p10-dot.is-max { background: #f59e0b; }
+    .p10-dot.is-min { background: #60a5fa; }
+    .p10-dot.is-rain { background: #0ea5e9; }
+
+    .p10-kpi-val {
+      font-size: 1.42rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+    .p10-kpi-val.is-max { color: #d97706; }
+    .p10-kpi-val.is-min { color: var(--accent, #1261d1); }
+    .p10-kpi-val.is-rain { color: #0284c7; }
+    .p10-kpi-val small { font-size: 0.72em; font-weight: 700; }
+    .p10-kpi-sub {
+      font-size: 0.7rem;
+      color: var(--muted, #64748b);
+      font-weight: 500;
+    }
+
+    .p10-chart-card {
+      background: var(--surface, #ffffff);
+      border: 1px solid var(--border, #e2e8f0);
+      border-radius: 16px;
+      padding: 14px 12px 12px;
+    }
+    .p10-chart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px 8px;
+    }
+    .p10-chart-label {
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted, #64748b);
+    }
+    .p10-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.64rem;
+      font-weight: 600;
+      color: var(--muted, #64748b);
+    }
+    .p10-legend span { display: inline-flex; align-items: center; gap: 4px; }
+
+    .p10-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+    .p10-axis {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 0;
+      margin-top: 4px;
+      text-align: center;
+    }
+    .p10-day {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      line-height: 1.15;
+    }
+    .p10-dow { font-size: 0.6rem; color: var(--muted, #64748b); font-weight: 600; }
+    .p10-date { font-size: 0.62rem; color: var(--text, #0f1b33); font-weight: 700; }
+    .p10-ico { margin-top: 3px; display: inline-flex; align-items: center; justify-content: center; }
+    .p10-ico svg { width: 17px; height: 17px; display: block; }
+
+    @media (max-width: 440px) {
+      .p10-modal { padding: 14px; border-radius: 18px; }
+      .p10-kpis { gap: 7px; }
+      .p10-kpi { padding: 10px 9px; }
+      .p10-kpi-val { font-size: 1.16rem; }
+      .p10-kpi-sub { font-size: 0.62rem; }
+      .p10-chart-card { padding: 12px 6px 10px; }
+      .p10-date, .p10-dow { font-size: 0.54rem; }
+      .p10-ico svg { width: 15px; height: 15px; }
+    }
+</style>
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true">
@@ -3441,8 +3640,11 @@
           }).join("")}
         </div>` : "";
 
+      window.__pouta10d = window.__pouta10d || {};
+      const _p10Key = "p10_" + Math.random().toString(36).slice(2, 10);
+      window.__pouta10d[_p10Key] = { daily };
       const nowStripHtml = isNum(current?.temperature_2m) ? `
-        <div class="card-now-strip" title="${esc(getWeatherText(nowCode, nowPrecip, nowSnow))}">
+        <div class="card-now-strip" data-p10-key="${_p10Key}" role="button" tabindex="0" aria-label="Avaa 10 vuorokauden lämpötila- ja sade-ennuste"  title="${esc(getWeatherText(nowCode, nowPrecip, nowSnow))}">
           <div class="now-top">
             <div class="now-lead">
               <span class="now-icon">${getWeatherSvg(nowCode, 40, nowPrecip, nowSnow)}</span>
@@ -4253,6 +4455,235 @@
     initSavedPreferences();
     loadAllWeather();
     refreshAutoLocation();
-  </script>
+  
+    /* === 10 vrk Bento-modaali (7+1 A) === */
+    (function () {
+      const DOW_FI = ["Su", "Ma", "Ti", "Ke", "To", "Pe", "La"];
+
+      function parseIsoLocal(iso) {
+        const parts = String(iso).split("-").map(Number);
+        return new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
+      }
+
+      function fmtDayShort(iso) {
+        const d = parseIsoLocal(iso);
+        return `${d.getDate()}.${d.getMonth() + 1}`;
+      }
+
+      function fmtDow(iso) {
+        return DOW_FI[parseIsoLocal(iso).getDay()] || "";
+      }
+
+      function smoothPath(pts) {
+        if (!pts.length) return "";
+        if (pts.length === 1) return `M ${pts[0].x} ${pts[0].y}`;
+        let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[i - 1] || pts[i];
+          const p1 = pts[i];
+          const p2 = pts[i + 1];
+          const p3 = pts[i + 2] || p2;
+          const cp1x = p1.x + (p2.x - p0.x) / 6;
+          const cp1y = p1.y + (p2.y - p0.y) / 6;
+          const cp2x = p2.x - (p3.x - p1.x) / 6;
+          const cp2y = p2.y - (p3.y - p1.y) / 6;
+          d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+        }
+        return d;
+      }
+
+      function ensureModal() {
+        let bd = document.getElementById("p10-backdrop");
+        if (!bd) {
+          bd = document.createElement("div");
+          bd.id = "p10-backdrop";
+          bd.className = "p10-backdrop";
+          bd.innerHTML = `<div class="p10-modal" role="dialog" aria-modal="true" aria-labelledby="p10-title"></div>`;
+          document.body.appendChild(bd);
+          bd.addEventListener("click", (e) => {
+            if (e.target === bd || e.target.closest(".p10-close")) closeModal();
+          });
+          document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && bd.classList.contains("is-open")) closeModal();
+          });
+        }
+        return bd;
+      }
+
+      function closeModal() {
+        const bd = document.getElementById("p10-backdrop");
+        if (bd) bd.classList.remove("is-open");
+        document.body.style.overflow = "";
+      }
+
+      function openP10Modal(cityName, daily) {
+        if (!daily || !Array.isArray(daily.time) || !daily.time.length) return;
+        const n = Math.min(10, daily.time.length);
+        const days = [];
+        for (let i = 0; i < n; i++) {
+          days.push({
+            iso: daily.time[i],
+            max: Number(daily.temperature_2m_max?.[i]),
+            min: Number(daily.temperature_2m_min?.[i]),
+            rain: Number(daily.precipitation_sum?.[i] ?? 0) || 0,
+            snow: Number(daily.snowfall_sum?.[i] ?? 0) || 0,
+            code: daily.weather_code?.[i] ?? 0
+          });
+        }
+
+        let maxDay = days[0], minDay = days[0], rainSum = 0, rainDays = 0;
+        for (const d of days) {
+          if (isNum(d.max) && (!isNum(maxDay.max) || d.max > maxDay.max)) maxDay = d;
+          if (isNum(d.min) && (!isNum(minDay.min) || d.min < minDay.min)) minDay = d;
+          rainSum += d.rain;
+          if (d.rain >= 0.1) rainDays++;
+        }
+
+        const W = 500, H = 228;
+        const tTop = 26, tBot = 128;
+        const rBase = 218, rMaxH = 52;
+        const colW = W / n;
+        const cx = (i) => (i + 0.5) * colW;
+
+        const allT = days.flatMap((d) => [d.max, d.min]).filter(isNum);
+        const tHi = Math.max(...allT, 1);
+        const tLo = Math.min(...allT, -1);
+        const tSpan = Math.max(tHi - tLo, 4);
+        const ty = (v) => tTop + ((tHi - v) / tSpan) * (tBot - tTop);
+
+        const zeroY = ty(0);
+        const showZero = zeroY >= tTop - 10 && zeroY <= tBot + 10;
+        const zeroPct = Math.max(0, Math.min(100, ((zeroY - tTop) / (tBot - tTop)) * 100));
+
+        const maxPts = days.map((d, i) => ({ x: cx(i), y: ty(d.max) }));
+        const minPts = days.map((d, i) => ({ x: cx(i), y: ty(d.min) }));
+        const maxD = smoothPath(maxPts);
+        const minD = smoothPath(minPts);
+        const minRevD = smoothPath([...minPts].reverse());
+        const areaD = `${maxD} L ${minPts[n - 1].x.toFixed(1)} ${minPts[n - 1].y.toFixed(1)} ${minRevD.replace(/^M /, "L ")} Z`;
+
+        const maxRain = Math.max(...days.map((d) => d.rain), 1);
+        const barW = Math.min(20, colW * 0.44);
+
+        const barsSvg = days.map((d, i) => {
+          if (d.rain < 0.1) return "";
+          const bh = Math.max(5, (d.rain / maxRain) * rMaxH);
+          const bx = cx(i) - barW / 2;
+          const by = rBase - bh;
+          const lbl = d.rain.toFixed(1).replace(".", ",");
+          return `
+            <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="#38a3f1" opacity="0.92"></rect>
+            <text x="${cx(i).toFixed(1)}" y="${(by - 5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#0284c7">${lbl}</text>`;
+        }).join("");
+
+        const dotsSvg = days.map((d, i) => {
+          const isWarm = d.max >= 0;
+          const maxCol = isWarm ? "#f59e0b" : "#1261d1";
+          const maxTxtCol = isWarm ? "#d97706" : "#0f1b33";
+          return `
+            <line x1="${cx(i).toFixed(1)}" y1="${tTop - 4}" x2="${cx(i).toFixed(1)}" y2="${rBase}" stroke="currentColor" stroke-opacity="0.06" stroke-width="1"></line>
+            <circle cx="${maxPts[i].x.toFixed(1)}" cy="${maxPts[i].y.toFixed(1)}" r="3.6" fill="${maxCol}" stroke="var(--surface, #fff)" stroke-width="1.5"></circle>
+            <text x="${maxPts[i].x.toFixed(1)}" y="${(maxPts[i].y - 9).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${maxTxtCol}" class="p10-tlabel">${fmtTemp(d.max)}</text>
+            <circle cx="${minPts[i].x.toFixed(1)}" cy="${minPts[i].y.toFixed(1)}" r="3.2" fill="#7c96b8" stroke="var(--surface, #fff)" stroke-width="1.4"></circle>
+            <text x="${minPts[i].x.toFixed(1)}" y="${(minPts[i].y + 15).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--muted, #64748b)">${fmtTemp(d.min)}</text>`;
+        }).join("");
+
+        const axisHtml = days.map((d) => `
+          <div class="p10-day">
+            <span class="p10-dow">${fmtDow(d.iso)}</span>
+            <span class="p10-date">${fmtDayShort(d.iso)}</span>
+            <span class="p10-ico">${getWeatherSvg(d.code, 17, d.rain, d.snow)}</span>
+          </div>`).join("");
+
+        const rainDaysTxt = rainDays === 1 ? "1 sadepäivä" : `${rainDays} sadepäivää`;
+        const shortCity = String(cityName || "Ennuste").split(",")[0].trim();
+
+        const bd = ensureModal();
+        const modal = bd.querySelector(".p10-modal");
+        modal.innerHTML = `
+          <div class="p10-head">
+            <h2 class="p10-title" id="p10-title">${esc(shortCity)} · ${n} vrk</h2>
+            <button type="button" class="p10-close" aria-label="Sulje">✕</button>
+          </div>
+          <div class="p10-kpis">
+            <div class="p10-kpi">
+              <span class="p10-kpi-label"><span class="p10-dot is-max"></span>Ylin</span>
+              <span class="p10-kpi-val is-max">${fmtTemp(maxDay.max)}</span>
+              <span class="p10-kpi-sub">${fmtDow(maxDay.iso)} ${fmtDayShort(maxDay.iso)}.</span>
+            </div>
+            <div class="p10-kpi">
+              <span class="p10-kpi-label"><span class="p10-dot is-min"></span>Alin</span>
+              <span class="p10-kpi-val is-min">${fmtTemp(minDay.min)}</span>
+              <span class="p10-kpi-sub">${fmtDow(minDay.iso)} ${fmtDayShort(minDay.iso)}.</span>
+            </div>
+            <div class="p10-kpi">
+              <span class="p10-kpi-label"><span class="p10-dot is-rain"></span>Sade yht.</span>
+              <span class="p10-kpi-val is-rain">${rainSum.toFixed(1).replace(".", ",")} <small>mm</small></span>
+              <span class="p10-kpi-sub">${rainDaysTxt}</span>
+            </div>
+          </div>
+          <div class="p10-chart-card">
+            <div class="p10-chart-head">
+              <span class="p10-chart-label">Lämpötila &amp; sade</span>
+              <span class="p10-legend">
+                <span><span class="p10-dot is-max"></span>Ylin</span>
+                <span><span class="p10-dot is-min"></span>Alin</span>
+              </span>
+            </div>
+            <svg class="p10-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+              <defs>
+                <linearGradient id="p10MaxGrad" gradientUnits="userSpaceOnUse" x1="0" y1="${tTop}" x2="0" y2="${tBot}">
+                  <stop offset="0%" stop-color="#f59e0b"></stop>
+                  <stop offset="${zeroPct.toFixed(1)}%" stop-color="#f59e0b"></stop>
+                  <stop offset="${zeroPct.toFixed(1)}%" stop-color="#1261d1"></stop>
+                  <stop offset="100%" stop-color="#1261d1"></stop>
+                </linearGradient>
+                <linearGradient id="p10BandGrad" gradientUnits="userSpaceOnUse" x1="0" y1="${tTop}" x2="0" y2="${tBot}">
+                  <stop offset="0%" stop-color="#38a3f1" stop-opacity="0.22"></stop>
+                  <stop offset="100%" stop-color="#1261d1" stop-opacity="0.06"></stop>
+                </linearGradient>
+              </defs>
+              ${showZero ? `<line x1="0" y1="${zeroY.toFixed(1)}" x2="${W}" y2="${zeroY.toFixed(1)}" stroke="var(--muted, #94a3b8)" stroke-dasharray="3 3" stroke-opacity="0.5"></line>
+              <text x="4" y="${(zeroY - 4).toFixed(1)}" font-size="9.5" font-weight="700" fill="var(--muted, #64748b)">0°</text>` : ""}
+              <path d="${areaD}" fill="url(#p10BandGrad)"></path>
+              <path d="${minD}" fill="none" stroke="#7c96b8" stroke-width="1.8" stroke-linecap="round"></path>
+              <path d="${maxD}" fill="none" stroke="url(#p10MaxGrad)" stroke-width="2.4" stroke-linecap="round"></path>
+              <line x1="0" y1="${rBase}" x2="${W}" y2="${rBase}" stroke="var(--border, #e2e8f0)" stroke-width="1"></line>
+              ${barsSvg}
+              ${dotsSvg}
+            </svg>
+            <div class="p10-axis" style="grid-template-columns: repeat(${n}, minmax(0, 1fr));">
+              ${axisHtml}
+            </div>
+          </div>
+        `;
+        bd.classList.add("is-open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function handleTrigger(el) {
+        const key = el.getAttribute("data-p10-key");
+        const payload = window.__pouta10d && window.__pouta10d[key];
+        if (!payload) return;
+        const card = el.closest(".card, .city-card, .forecast-card, article, section");
+        const titleEl = card ? card.querySelector("h2, h3, .card-title, .city-name, .loc-name") : null;
+        const cityName = titleEl ? titleEl.textContent.trim() : "Ennuste";
+        openP10Modal(cityName, payload.daily);
+      }
+
+      document.addEventListener("click", (e) => {
+        const strip = e.target.closest(".card-now-strip[data-p10-key]");
+        if (strip) handleTrigger(strip);
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        const strip = e.target.closest(".card-now-strip[data-p10-key]");
+        if (strip) {
+          e.preventDefault();
+          handleTrigger(strip);
+        }
+      });
+    })();
+</script>
 </body>
 </html>
