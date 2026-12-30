@@ -1509,11 +1509,12 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-size: 0.62rem;
+      font-size: 0.66rem;
       font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--muted, #64748b);
+      white-space: nowrap;
     }
     .p10-dot {
       width: 6px;
@@ -1522,8 +1523,16 @@
       flex-shrink: 0;
     }
     .p10-dot.is-max { background: #f59e0b; }
-    .p10-dot.is-min { background: #60a5fa; }
+    .p10-dot.is-min { background: #1261d1; }
+    .p10-dot.is-min-line { background: #7c96b8; }
     .p10-dot.is-rain { background: #0ea5e9; }
+    .p10-bar-ico {
+      width: 5px;
+      height: 10px;
+      border-radius: 2px;
+      background: #38a3f1;
+      flex-shrink: 0;
+    }
 
     .p10-kpi-val {
       font-size: 1.42rem;
@@ -1536,11 +1545,12 @@
     .p10-kpi-val.is-max { color: #d97706; }
     .p10-kpi-val.is-min { color: var(--accent, #1261d1); }
     .p10-kpi-val.is-rain { color: #0284c7; }
-    .p10-kpi-val small { font-size: 0.72em; font-weight: 700; }
+    .p10-kpi-val small { font-size: 0.7em; font-weight: 700; }
     .p10-kpi-sub {
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       color: var(--muted, #64748b);
       font-weight: 500;
+      white-space: nowrap;
     }
 
     .p10-chart-card {
@@ -1554,30 +1564,70 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 0 4px 8px;
+      padding: 0 4px 10px;
     }
     .p10-chart-label {
-      font-size: 0.74rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
-      color: var(--muted, #64748b);
+      color: var(--text, #0f1b33);
     }
     .p10-legend {
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 600;
       color: var(--muted, #64748b);
+      white-space: nowrap;
     }
     .p10-legend span { display: inline-flex; align-items: center; gap: 4px; }
+
+    .p10-chart-wrap {
+      position: relative;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .p10-tooltip {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translate(-50%, -4px);
+      background: #0f1b33;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1;
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      box-shadow: 0 6px 18px rgba(15, 27, 51, 0.24);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      z-index: 5;
+    }
+    .p10-tooltip.is-visible {
+      opacity: 1;
+      transform: translate(-50%, -8px);
+    }
+    .p10-tooltip .p10-tt-sep { opacity: 0.45; margin: 0 5px; }
+    .p10-tooltip .p10-tt-rain { color: #7dd3fc; }
 
     .p10-svg {
       width: 100%;
       height: auto;
       display: block;
       overflow: visible;
+      cursor: pointer;
+      touch-action: pan-y;
+    }
+    .p10-halo {
+      paint-order: stroke;
+      stroke: var(--surface, #ffffff);
+      stroke-width: 3.5px;
+      stroke-linejoin: round;
     }
     .p10-axis {
       display: grid;
@@ -1585,6 +1635,7 @@
       gap: 0;
       margin-top: 4px;
       text-align: center;
+      font-variant-numeric: proportional-nums;
     }
     .p10-day {
       display: flex;
@@ -1592,22 +1643,34 @@
       align-items: center;
       gap: 1px;
       line-height: 1.15;
+      padding: 2px 0;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.12s ease;
     }
-    .p10-dow { font-size: 0.72rem; color: var(--muted, #64748b); font-weight: 600; }
-    .p10-date { font-size: 0.76rem; color: var(--text, #0f1b33); font-weight: 700; }
-    .p10-ico { margin-top: 4px; display: inline-flex; align-items: center; justify-content: center; }
-    .p10-ico svg { width: 20px; height: 20px; display: block; }
+    .p10-day.is-active {
+      background: rgba(56, 163, 241, 0.12);
+    }
+    .p10-dow { font-size: 0.66rem; color: var(--muted, #64748b); font-weight: 600; }
+    .p10-date { font-size: 0.68rem; color: var(--text, #0f1b33); font-weight: 700; letter-spacing: -0.02em; }
+    .p10-day.is-active .p10-date,
+    .p10-day.is-active .p10-dow { color: #0284c7; }
+    .p10-ico { margin-top: 3px; display: inline-flex; align-items: center; justify-content: center; }
+    .p10-ico svg { width: 17px; height: 17px; display: block; }
 
     @media (max-width: 440px) {
       .p10-modal { padding: 14px; border-radius: 18px; }
       .p10-kpis { gap: 7px; }
       .p10-kpi { padding: 10px 9px; }
-      .p10-kpi-val { font-size: 1.16rem; }
-      .p10-kpi-sub { font-size: 0.62rem; }
-      .p10-chart-card { padding: 12px 6px 10px; }
-      .p10-dow { font-size: 0.62rem; }
-      .p10-date { font-size: 0.66rem; }
-      .p10-ico svg { width: 17px; height: 17px; }
+      .p10-kpi-label { font-size: 0.6rem; }
+      .p10-kpi-val { font-size: 1.18rem; }
+      .p10-kpi-sub { font-size: 0.64rem; }
+      .p10-chart-card { padding: 12px 8px 10px; }
+      .p10-chart-label { font-size: 0.66rem; }
+      .p10-legend { gap: 7px; font-size: 0.64rem; }
+      .p10-dow { font-size: 0.58rem; }
+      .p10-date { font-size: 0.6rem; }
+      .p10-ico svg { width: 15px; height: 15px; }
     }
 </style>
 </head>
@@ -4532,19 +4595,23 @@
           });
         }
 
-        let maxDay = days[0], minDay = days[0], rainSum = 0, rainDays = 0;
-        for (const d of days) {
-          if (isNum(d.max) && (!isNum(maxDay.max) || d.max > maxDay.max)) maxDay = d;
-          if (isNum(d.min) && (!isNum(minDay.min) || d.min < minDay.min)) minDay = d;
+        let maxIdx = 0, minIdx = 0, rainSum = 0, rainDays = 0;
+        for (let i = 0; i < days.length; i++) {
+          const d = days[i];
+          if (isNum(d.max) && (!isNum(days[maxIdx].max) || d.max > days[maxIdx].max)) maxIdx = i;
+          if (isNum(d.min) && (!isNum(days[minIdx].min) || d.min < days[minIdx].min)) minIdx = i;
           rainSum += d.rain;
           if (d.rain >= 0.1) rainDays++;
         }
+        const maxDay = days[maxIdx];
+        const minDay = days[minIdx];
 
-        const W = 500, H = 244;
-        const tTop = 32, tBot = 136;
-        const rBase = 234, rMaxH = 52;
-        const colW = W / n;
-        const cx = (i) => (i + 0.5) * colW;
+        const W = 380, H = 228;
+        const padL = 26, padR = 4;
+        const tTop = 36, tBot = 132;
+        const rBase = 218, rMaxH = 48;
+        const colW = (W - padL - padR) / n;
+        const cx = (i) => padL + (i + 0.5) * colW;
 
         const allT = days.flatMap((d) => [d.max, d.min]).filter(isNum);
         const tHi = Math.max(...allT, 1);
@@ -4564,33 +4631,39 @@
         const areaD = `${maxD} L ${minPts[n - 1].x.toFixed(1)} ${minPts[n - 1].y.toFixed(1)} ${minRevD.replace(/^M /, "L ")} Z`;
 
         const maxRain = Math.max(...days.map((d) => d.rain), 1);
-        const barW = Math.min(20, colW * 0.44);
+        const barW = Math.min(16, colW * 0.46);
 
         const barsSvg = days.map((d, i) => {
           if (d.rain < 0.1) return "";
-          const bh = Math.max(5, (d.rain / maxRain) * rMaxH);
+          const bh = Math.max(4, (d.rain / maxRain) * rMaxH);
           const bx = cx(i) - barW / 2;
           const by = rBase - bh;
           const lbl = d.rain.toFixed(1).replace(".", ",");
           return `
-            <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="#38a3f1" opacity="0.92"></rect>
-            <text x="${cx(i).toFixed(1)}" y="${(by - 7).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#0284c7">${lbl}</text>`;
+            <rect class="p10-bar" data-idx="${i}" x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3.5" fill="#38a3f1" opacity="0.9"></rect>
+            <text class="p10-halo" x="${cx(i).toFixed(1)}" y="${(by - 5).toFixed(1)}" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0284c7">${lbl}</text>`;
         }).join("");
 
         const dotsSvg = days.map((d, i) => {
           const isWarm = d.max >= 0;
           const maxCol = isWarm ? "#f59e0b" : "#1261d1";
           const maxTxtCol = isWarm ? "#d97706" : "var(--text, #0f1b33)";
+          const isPeak = i === maxIdx;
+          const isTrough = i === minIdx;
+          const peakRing = isPeak ? `<circle cx="${maxPts[i].x.toFixed(1)}" cy="${maxPts[i].y.toFixed(1)}" r="7.5" fill="${maxCol}" opacity="0.22"></circle>` : "";
+          const troughRing = isTrough ? `<circle cx="${minPts[i].x.toFixed(1)}" cy="${minPts[i].y.toFixed(1)}" r="7.5" fill="#1261d1" opacity="0.18"></circle>` : "";
           return `
             <line x1="${cx(i).toFixed(1)}" y1="${tTop - 4}" x2="${cx(i).toFixed(1)}" y2="${rBase}" stroke="currentColor" stroke-opacity="0.06" stroke-width="1"></line>
-            <circle cx="${maxPts[i].x.toFixed(1)}" cy="${maxPts[i].y.toFixed(1)}" r="3.6" fill="${maxCol}" stroke="var(--surface, #fff)" stroke-width="1.5"></circle>
-            <text x="${maxPts[i].x.toFixed(1)}" y="${(maxPts[i].y - 11).toFixed(1)}" text-anchor="middle" font-size="13.5" font-weight="800" fill="${maxTxtCol}" class="p10-tlabel">${fmtTemp(d.max)}</text>
-            <circle cx="${minPts[i].x.toFixed(1)}" cy="${minPts[i].y.toFixed(1)}" r="3.4" fill="#7c96b8" stroke="var(--surface, #fff)" stroke-width="1.4"></circle>
-            <text x="${minPts[i].x.toFixed(1)}" y="${(minPts[i].y + 18).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--muted, #64748b)">${fmtTemp(d.min)}</text>`;
+            ${peakRing}
+            <circle class="p10-dot-max" data-idx="${i}" cx="${maxPts[i].x.toFixed(1)}" cy="${maxPts[i].y.toFixed(1)}" r="${isPeak ? 4.4 : 3.2}" fill="${maxCol}" stroke="var(--surface, #fff)" stroke-width="1.5"></circle>
+            <text class="p10-halo" x="${maxPts[i].x.toFixed(1)}" y="${(maxPts[i].y - (isPeak ? 10 : 8.5)).toFixed(1)}" text-anchor="middle" font-size="${isPeak ? 12 : 11}" font-weight="800" fill="${maxTxtCol}">${fmtTemp(d.max)}</text>
+            ${troughRing}
+            <circle class="p10-dot-min" data-idx="${i}" cx="${minPts[i].x.toFixed(1)}" cy="${minPts[i].y.toFixed(1)}" r="${isTrough ? 4.2 : 2.9}" fill="${isTrough ? "#1261d1" : "#7c96b8"}" stroke="var(--surface, #fff)" stroke-width="1.4"></circle>
+            <text class="p10-halo" x="${minPts[i].x.toFixed(1)}" y="${(minPts[i].y + (isTrough ? 16.5 : 14.5)).toFixed(1)}" text-anchor="middle" font-size="${isTrough ? 11 : 10}" font-weight="${isTrough ? 800 : 700}" fill="${isTrough ? "var(--accent, #1261d1)" : "var(--muted, #64748b)"}">${fmtTemp(d.min)}</text>`;
         }).join("");
 
-        const axisHtml = days.map((d) => `
-          <div class="p10-day">
+        const axisHtml = days.map((d, i) => `
+          <div class="p10-day" data-idx="${i}">
             <span class="p10-dow">${fmtDow(d.iso)}</span>
             <span class="p10-date">${fmtDayShort(d.iso)}</span>
             <span class="p10-ico">${getWeatherSvg(d.code, 17, d.rain, d.snow)}</span>
@@ -4598,6 +4671,8 @@
 
         const rainDaysTxt = rainDays === 1 ? "1 sadepäivä" : `${rainDays} sadepäivää`;
         const shortCity = String(cityName || "Ennuste").split(",")[0].trim();
+        const padLPct = ((padL / W) * 100).toFixed(2);
+        const padRPct = ((padR / W) * 100).toFixed(2);
 
         const bd = ensureModal();
         const modal = bd.querySelector(".p10-modal");
@@ -4618,7 +4693,7 @@
               <span class="p10-kpi-sub">${fmtDow(minDay.iso)} ${fmtDayShort(minDay.iso)}.</span>
             </div>
             <div class="p10-kpi">
-              <span class="p10-kpi-label"><span class="p10-dot is-rain"></span>Sade yht.</span>
+              <span class="p10-kpi-label"><span class="p10-dot is-rain"></span>Sade</span>
               <span class="p10-kpi-val is-rain">${rainSum.toFixed(1).replace(".", ",")} <small>mm</small></span>
               <span class="p10-kpi-sub">${rainDaysTxt}</span>
             </div>
@@ -4628,37 +4703,114 @@
               <span class="p10-chart-label">Lämpötila &amp; sade</span>
               <span class="p10-legend">
                 <span><span class="p10-dot is-max"></span>Ylin</span>
-                <span><span class="p10-dot is-min"></span>Alin</span>
+                <span><span class="p10-dot is-min-line"></span>Alin</span>
+                <span><span class="p10-bar-ico"></span>mm</span>
               </span>
             </div>
-            <svg class="p10-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-              <defs>
-                <linearGradient id="p10MaxGrad" gradientUnits="userSpaceOnUse" x1="0" y1="${tTop}" x2="0" y2="${tBot}">
-                  <stop offset="0%" stop-color="#f59e0b"></stop>
-                  <stop offset="${zeroPct.toFixed(1)}%" stop-color="#f59e0b"></stop>
-                  <stop offset="${zeroPct.toFixed(1)}%" stop-color="#1261d1"></stop>
-                  <stop offset="100%" stop-color="#1261d1"></stop>
-                </linearGradient>
-                <linearGradient id="p10BandGrad" gradientUnits="userSpaceOnUse" x1="0" y1="${tTop}" x2="0" y2="${tBot}">
-                  <stop offset="0%" stop-color="#38a3f1" stop-opacity="0.22"></stop>
-                  <stop offset="100%" stop-color="#1261d1" stop-opacity="0.06"></stop>
-                </linearGradient>
-              </defs>
-              ${showZero ? `<line x1="0" y1="${zeroY.toFixed(1)}" x2="${W}" y2="${zeroY.toFixed(1)}" stroke="var(--text, #0f1b33)" stroke-width="1.5" stroke-dasharray="5 4" stroke-opacity="0.42"></line>
-              <rect x="0" y="${(zeroY - 19).toFixed(1)}" width="24" height="16" rx="4" fill="var(--surface, #ffffff)" opacity="0.88"></rect>
-              <text x="4" y="${(zeroY - 7).toFixed(1)}" font-size="12" font-weight="800" fill="var(--text, #0f1b33)" opacity="0.85">0°</text>` : ""}
-              <path d="${areaD}" fill="url(#p10BandGrad)"></path>
-              <path d="${minD}" fill="none" stroke="#7c96b8" stroke-width="1.8" stroke-linecap="round"></path>
-              <path d="${maxD}" fill="none" stroke="url(#p10MaxGrad)" stroke-width="2.4" stroke-linecap="round"></path>
-              <line x1="0" y1="${rBase}" x2="${W}" y2="${rBase}" stroke="var(--border, #e2e8f0)" stroke-width="1"></line>
-              ${barsSvg}
-              ${dotsSvg}
-            </svg>
-            <div class="p10-axis" style="grid-template-columns: repeat(${n}, minmax(0, 1fr));">
+            <div class="p10-chart-wrap">
+              <div class="p10-tooltip" aria-live="polite"></div>
+              <svg class="p10-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                <defs>
+                  <linearGradient id="p10MaxGrad" gradientUnits="userSpaceOnUse" x1="0" y1="${tTop}" x2="0" y2="${tBot}">
+                    <stop offset="0%" stop-color="#f59e0b"></stop>
+                    <stop offset="${zeroPct.toFixed(1)}%" stop-color="#f59e0b"></stop>
+                    <stop offset="${zeroPct.toFixed(1)}%" stop-color="#1261d1"></stop>
+                    <stop offset="100%" stop-color="#1261d1"></stop>
+                  </linearGradient>
+                  <linearGradient id="p10BandGrad" gradientUnits="userSpaceOnUse" x1="0" y1="${tTop}" x2="0" y2="${tBot}">
+                    <stop offset="0%" stop-color="#38a3f1" stop-opacity="0.22"></stop>
+                    <stop offset="100%" stop-color="#1261d1" stop-opacity="0.06"></stop>
+                  </linearGradient>
+                </defs>
+                <rect class="p10-hl-band" x="0" y="${tTop - 10}" width="${colW.toFixed(1)}" height="${rBase - tTop + 10}" rx="4" fill="#38a3f1" opacity="0"></rect>
+                <line class="p10-hl-line" x1="0" y1="${tTop - 10}" x2="0" y2="${rBase}" stroke="#0284c7" stroke-width="1.2" opacity="0"></line>
+                ${showZero ? `<line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${W - padR}" y2="${zeroY.toFixed(1)}" stroke="var(--text, #0f1b33)" stroke-width="1.25" stroke-dasharray="4 3" stroke-opacity="0.38"></line>
+                <text class="p10-halo" x="${padL - 5}" y="${(zeroY + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" font-weight="800" fill="var(--text, #0f1b33)" opacity="0.78">0°</text>` : ""}
+                <path d="${areaD}" fill="url(#p10BandGrad)"></path>
+                <path d="${minD}" fill="none" stroke="#7c96b8" stroke-width="1.7" stroke-linecap="round"></path>
+                <path d="${maxD}" fill="none" stroke="url(#p10MaxGrad)" stroke-width="2.3" stroke-linecap="round"></path>
+                <line x1="${padL}" y1="${rBase}" x2="${W - padR}" y2="${rBase}" stroke="var(--border, #e2e8f0)" stroke-width="1"></line>
+                ${barsSvg}
+                ${dotsSvg}
+              </svg>
+            </div>
+            <div class="p10-axis" style="grid-template-columns: repeat(${n}, minmax(0, 1fr)); padding-left: ${padLPct}%; padding-right: ${padRPct}%;">
               ${axisHtml}
             </div>
           </div>
         `;
+
+        // Interaktiivinen valinta & tooltip
+        const wrap = modal.querySelector(".p10-chart-wrap");
+        const svg = modal.querySelector(".p10-svg");
+        const tt = modal.querySelector(".p10-tooltip");
+        const hlBand = modal.querySelector(".p10-hl-band");
+        const hlLine = modal.querySelector(".p10-hl-line");
+        const dayEls = modal.querySelectorAll(".p10-day");
+        const barEls = modal.querySelectorAll(".p10-bar");
+        let activeIdx = -1;
+
+        function setActive(idx) {
+          activeIdx = idx;
+          dayEls.forEach((el) => el.classList.toggle("is-active", Number(el.dataset.idx) === idx));
+          barEls.forEach((el) => {
+            const isSel = Number(el.dataset.idx) === idx;
+            el.setAttribute("fill", isSel ? "#0284c7" : "#38a3f1");
+            el.setAttribute("opacity", isSel ? "1" : "0.9");
+          });
+          if (idx < 0 || idx >= n) {
+            hlBand.setAttribute("opacity", "0");
+            hlLine.setAttribute("opacity", "0");
+            tt.classList.remove("is-visible");
+            return;
+          }
+          const d = days[idx];
+          const x = cx(idx);
+          hlBand.setAttribute("x", (x - colW / 2).toFixed(1));
+          hlBand.setAttribute("opacity", "0.14");
+          hlLine.setAttribute("x1", x.toFixed(1));
+          hlLine.setAttribute("x2", x.toFixed(1));
+          hlLine.setAttribute("opacity", "0.55");
+
+          const rainStr = `${d.rain.toFixed(1).replace(".", ",")} mm`;
+          tt.innerHTML = `${fmtDow(d.iso)} ${fmtDayShort(d.iso)}.<span class="p10-tt-sep">·</span>${fmtTemp(d.max)} / ${fmtTemp(d.min)}<span class="p10-tt-sep">·</span><span class="p10-tt-rain">${rainStr}</span>`;
+          tt.classList.add("is-visible");
+
+          const wrapW = wrap.clientWidth || 1;
+          const ttW = tt.offsetWidth || 160;
+          const rawLeft = (x / W) * wrapW;
+          const clamped = Math.max(ttW / 2 + 4, Math.min(wrapW - ttW / 2 - 4, rawLeft));
+          tt.style.left = `${clamped.toFixed(1)}px`;
+        }
+
+        function idxFromClientX(clientX) {
+          const rect = svg.getBoundingClientRect();
+          if (!rect.width) return -1;
+          const relX = ((clientX - rect.left) / rect.width) * W;
+          const i = Math.floor((relX - padL) / colW);
+          return Math.max(0, Math.min(n - 1, i));
+        }
+
+        svg.addEventListener("pointerdown", (e) => {
+          const i = idxFromClientX(e.clientX);
+          setActive(i === activeIdx && e.pointerType !== "mouse" ? -1 : i);
+        });
+        svg.addEventListener("pointermove", (e) => {
+          if (e.pointerType === "mouse" || e.buttons === 1) {
+            const i = idxFromClientX(e.clientX);
+            if (i !== activeIdx) setActive(i);
+          }
+        });
+        wrap.addEventListener("pointerleave", (e) => {
+          if (e.pointerType === "mouse") setActive(-1);
+        });
+        dayEls.forEach((el) => {
+          el.addEventListener("click", () => {
+            const i = Number(el.dataset.idx);
+            setActive(i === activeIdx ? -1 : i);
+          });
+        });
+
         bd.classList.add("is-open");
         document.body.style.overflow = "hidden";
       }
