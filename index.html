@@ -1557,7 +1557,7 @@
       padding: 0 4px 8px;
     }
     .p10-chart-label {
-      font-size: 0.64rem;
+      font-size: 0.74rem;
       font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -1567,7 +1567,7 @@
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      font-size: 0.64rem;
+      font-size: 0.72rem;
       font-weight: 600;
       color: var(--muted, #64748b);
     }
@@ -1593,10 +1593,10 @@
       gap: 1px;
       line-height: 1.15;
     }
-    .p10-dow { font-size: 0.6rem; color: var(--muted, #64748b); font-weight: 600; }
-    .p10-date { font-size: 0.62rem; color: var(--text, #0f1b33); font-weight: 700; }
-    .p10-ico { margin-top: 3px; display: inline-flex; align-items: center; justify-content: center; }
-    .p10-ico svg { width: 17px; height: 17px; display: block; }
+    .p10-dow { font-size: 0.72rem; color: var(--muted, #64748b); font-weight: 600; }
+    .p10-date { font-size: 0.76rem; color: var(--text, #0f1b33); font-weight: 700; }
+    .p10-ico { margin-top: 4px; display: inline-flex; align-items: center; justify-content: center; }
+    .p10-ico svg { width: 20px; height: 20px; display: block; }
 
     @media (max-width: 440px) {
       .p10-modal { padding: 14px; border-radius: 18px; }
@@ -1605,8 +1605,9 @@
       .p10-kpi-val { font-size: 1.16rem; }
       .p10-kpi-sub { font-size: 0.62rem; }
       .p10-chart-card { padding: 12px 6px 10px; }
-      .p10-date, .p10-dow { font-size: 0.54rem; }
-      .p10-ico svg { width: 15px; height: 15px; }
+      .p10-dow { font-size: 0.62rem; }
+      .p10-date { font-size: 0.66rem; }
+      .p10-ico svg { width: 17px; height: 17px; }
     }
 </style>
 </head>
@@ -4539,9 +4540,9 @@
           if (d.rain >= 0.1) rainDays++;
         }
 
-        const W = 500, H = 228;
-        const tTop = 26, tBot = 128;
-        const rBase = 218, rMaxH = 52;
+        const W = 500, H = 244;
+        const tTop = 32, tBot = 136;
+        const rBase = 234, rMaxH = 52;
         const colW = W / n;
         const cx = (i) => (i + 0.5) * colW;
 
@@ -4573,19 +4574,19 @@
           const lbl = d.rain.toFixed(1).replace(".", ",");
           return `
             <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="#38a3f1" opacity="0.92"></rect>
-            <text x="${cx(i).toFixed(1)}" y="${(by - 5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#0284c7">${lbl}</text>`;
+            <text x="${cx(i).toFixed(1)}" y="${(by - 7).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#0284c7">${lbl}</text>`;
         }).join("");
 
         const dotsSvg = days.map((d, i) => {
           const isWarm = d.max >= 0;
           const maxCol = isWarm ? "#f59e0b" : "#1261d1";
-          const maxTxtCol = isWarm ? "#d97706" : "#0f1b33";
+          const maxTxtCol = isWarm ? "#d97706" : "var(--text, #0f1b33)";
           return `
             <line x1="${cx(i).toFixed(1)}" y1="${tTop - 4}" x2="${cx(i).toFixed(1)}" y2="${rBase}" stroke="currentColor" stroke-opacity="0.06" stroke-width="1"></line>
             <circle cx="${maxPts[i].x.toFixed(1)}" cy="${maxPts[i].y.toFixed(1)}" r="3.6" fill="${maxCol}" stroke="var(--surface, #fff)" stroke-width="1.5"></circle>
-            <text x="${maxPts[i].x.toFixed(1)}" y="${(maxPts[i].y - 9).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${maxTxtCol}" class="p10-tlabel">${fmtTemp(d.max)}</text>
-            <circle cx="${minPts[i].x.toFixed(1)}" cy="${minPts[i].y.toFixed(1)}" r="3.2" fill="#7c96b8" stroke="var(--surface, #fff)" stroke-width="1.4"></circle>
-            <text x="${minPts[i].x.toFixed(1)}" y="${(minPts[i].y + 15).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--muted, #64748b)">${fmtTemp(d.min)}</text>`;
+            <text x="${maxPts[i].x.toFixed(1)}" y="${(maxPts[i].y - 11).toFixed(1)}" text-anchor="middle" font-size="13.5" font-weight="800" fill="${maxTxtCol}" class="p10-tlabel">${fmtTemp(d.max)}</text>
+            <circle cx="${minPts[i].x.toFixed(1)}" cy="${minPts[i].y.toFixed(1)}" r="3.4" fill="#7c96b8" stroke="var(--surface, #fff)" stroke-width="1.4"></circle>
+            <text x="${minPts[i].x.toFixed(1)}" y="${(minPts[i].y + 18).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--muted, #64748b)">${fmtTemp(d.min)}</text>`;
         }).join("");
 
         const axisHtml = days.map((d) => `
@@ -4643,8 +4644,9 @@
                   <stop offset="100%" stop-color="#1261d1" stop-opacity="0.06"></stop>
                 </linearGradient>
               </defs>
-              ${showZero ? `<line x1="0" y1="${zeroY.toFixed(1)}" x2="${W}" y2="${zeroY.toFixed(1)}" stroke="var(--muted, #94a3b8)" stroke-dasharray="3 3" stroke-opacity="0.5"></line>
-              <text x="4" y="${(zeroY - 4).toFixed(1)}" font-size="9.5" font-weight="700" fill="var(--muted, #64748b)">0°</text>` : ""}
+              ${showZero ? `<line x1="0" y1="${zeroY.toFixed(1)}" x2="${W}" y2="${zeroY.toFixed(1)}" stroke="var(--text, #0f1b33)" stroke-width="1.5" stroke-dasharray="5 4" stroke-opacity="0.42"></line>
+              <rect x="0" y="${(zeroY - 19).toFixed(1)}" width="24" height="16" rx="4" fill="var(--surface, #ffffff)" opacity="0.88"></rect>
+              <text x="4" y="${(zeroY - 7).toFixed(1)}" font-size="12" font-weight="800" fill="var(--text, #0f1b33)" opacity="0.85">0°</text>` : ""}
               <path d="${areaD}" fill="url(#p10BandGrad)"></path>
               <path d="${minD}" fill="none" stroke="#7c96b8" stroke-width="1.8" stroke-linecap="round"></path>
               <path d="${maxD}" fill="none" stroke="url(#p10MaxGrad)" stroke-width="2.4" stroke-linecap="round"></path>
