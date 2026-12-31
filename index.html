@@ -5677,6 +5677,7 @@
           "Käytä nykyistä sijaintia": "Använd nuvarande plats",
           "Suomi": "Finland",
           "Koko maailma": "Hela världen",
+          "Vaihda": "Byt",
           "Vaihda paikka": "Byt plats",
           "Poista": "Ta bort",
           "Lisää paikka": "Lägg till plats",
@@ -5693,6 +5694,7 @@
           "Tuuli (puuska)": "Vind (byar)",
           "Sade": "Nederbörd",
           "Sade 1h": "Regn 1h",
+          "Sade (1 h)": "Regn (1 h)",
           "Sademäärä": "Nederbörd",
           "Lumi": "Snö",
           "Lumensyvyys": "Snödjup",
@@ -5792,6 +5794,7 @@
           "Käytä nykyistä sijaintia": "Use current location",
           "Suomi": "Finland",
           "Koko maailma": "Worldwide",
+          "Vaihda": "Change",
           "Vaihda paikka": "Change location",
           "Poista": "Remove",
           "Lisää paikka": "Add location",
@@ -5808,6 +5811,7 @@
           "Tuuli (puuska)": "Wind (gust)",
           "Sade": "Rain",
           "Sade 1h": "Rain 1h",
+          "Sade (1 h)": "Rain (1 h)",
           "Sademäärä": "Precipitation",
           "Lumi": "Snow",
           "Lumensyvyys": "Snow depth",
@@ -5943,6 +5947,8 @@
         let m;
         if ((m = s.match(/^Näytä tuntitaulukko \((\d+) h\)$/))) {
           out = lang === "sv" ? `Visa timtabell (${m[1]} h)` : `Show hourly table (${m[1]} h)`;
+        } else if ((m = s.match(/^(.*\d{1,2}[:.]\d{2}–\d{1,2}[:.]\d{2} \(\d+) t( \d+ min\))$/))) {
+          out = `${m[1]} h${m[2]}`;
         } else if ((m = s.match(/^Viimeiset (\d+) h$/))) {
           out = lang === "sv" ? `Senaste ${m[1]} h` : `Last ${m[1]} h`;
         } else if ((m = s.match(/^klo (\d{1,2}[:.]\d{2})$/))) {
