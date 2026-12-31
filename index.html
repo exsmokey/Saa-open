@@ -2619,7 +2619,7 @@
         admin1,
         countryCode,
         isAuto: Boolean(isAuto),
-        stationTitle: `${shortName} (lähin asema)`,
+        stationTitle: shortName,
         stationSub: `${lat.toFixed(2)}°N, ${lon.toFixed(2)}°E`,
         fmiQuery: bbox(0.45, 0.30),
         fmiWideQuery: bbox(1.15, 0.75)
@@ -4749,6 +4749,45 @@
       }
     });
 
+    const _fmiStationNames = new Map();
+    async function resolveFmiStationName(pos) {
+      if (!pos || pos === "default") return null;
+      if (_fmiStationNames.has(pos)) return _fmiStationNames.get(pos);
+      const [lat, lon] = pos.split(/\s+/).map(parseFloat);
+      if (!isNum(lat) || !isNum(lon)) return null;
+      try {
+        const d = 0.03;
+        const url = `https://opendata.fmi.fi/wfs?service=WFS&version=2.0.0&request=getFeature&storedquery_id=fmi::ef::stations&bbox=${(lon - d).toFixed(4)},${(lat - d).toFixed(4)},${(lon + d).toFixed(4)},${(lat + d).toFixed(4)}`;
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        const xml = new DOMParser().parseFromString(await res.text(), "application/xml");
+        const facilities = xml.getElementsByTagNameNS("*", "EnvironmentalMonitoringFacility");
+        let bestName = null, bestDist = Infinity;
+        for (let i = 0; i < facilities.length; i++) {
+          const f = facilities[i];
+          const fPos = f.getElementsByTagNameNS("*", "pos")[0]?.textContent?.trim();
+          if (!fPos) continue;
+          const [fLat, fLon] = fPos.split(/\s+/).map(parseFloat);
+          if (!isNum(fLat) || !isNum(fLon)) continue;
+          const dist = haversineKm(lat, lon, fLat, fLon);
+          if (dist >= bestDist) continue;
+          const names = f.getElementsByTagNameNS("*", "name");
+          let name = null;
+          for (let j = 0; j < names.length; j++) {
+            const cs = names[j].getAttribute("codeSpace") || "";
+            const txt = names[j].textContent?.trim();
+            if (txt && cs.endsWith("/name")) { name = txt; break; }
+            if (txt && !name && !/^\d+$/.test(txt)) name = txt;
+          }
+          if (name) { bestName = name; bestDist = dist; }
+        }
+        if (bestName) _fmiStationNames.set(pos, bestName);
+        return bestName;
+      } catch {
+        return null;
+      }
+    }
+
     async function fetchLocationObservations(loc) {
       const card = $(`obs-card-${loc.key}`);
       if (!card) return;
@@ -4845,7 +4884,8 @@
                 <span class="obs-info-wrap">
                   <button type="button" class="obs-info-btn" aria-label="Näytä asematiedot" aria-expanded="false" onclick="toggleObsInfo(this, event)">i</button>
                   <span class="obs-info-popover" role="tooltip">
-                    <span class="obs-info-row"><strong>Asema:</strong> ${esc(loc.stationTitle)}${res.distKm !== null ? ` (~${res.distKm} km)` : ""}</span>
+                    <span class="obs-info-row"><strong>Havaintoasema:</strong> <span class="obs-station-name">${esc(_fmiStationNames.get(res.primaryKey) || loc.shortName)}</span></span>
+                    ${res.distKm !== null ? `<span class="obs-info-row"><strong>Etäisyys:</strong> ${res.distKm < 1 ? "&lt; 1 km" : `~${res.distKm} km`}</span>` : ""}
                     ${suppNote ? `<span class="obs-info-row">${esc(suppNote)}</span>` : ""}
                     <span class="obs-info-muted">Päivitetty klo ${fmtTime(latest.time, true)} · FMI avoin data</span>
                   </span>
@@ -4877,6 +4917,14 @@
           </div>`;
         attachObsInteractiveChart(card, chartPts);
         state.obsLoaded[loc.key] = true;
+        if (res.primaryKey && res.primaryKey !== "default" && !_fmiStationNames.has(res.primaryKey)) {
+          resolveFmiStationName(res.primaryKey).then((name) => {
+            if (name && getLoc(loc.key) === loc) {
+              const el = card.querySelector(".obs-station-name");
+              if (el) el.textContent = name;
+            }
+          });
+        }
       } catch (err) {
         if (getLoc(loc.key) !== loc) return;
         setCardStatus(
