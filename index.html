@@ -1875,46 +1875,6 @@
 
     <main class="grid" id="weather-grid" data-cols="1"></main>
 
-    <div class="badges-bar" id="location-badges">
-      <div class="stat-badge" id="badge-min-temp" role="button" tabindex="0" title="Klikkaa avataksesi 10 päivän lämpötilaennusteen graafin">
-        <div class="badge-top">
-          <span class="badge-label" id="badge-min-label">Paikka 1</span>
-          <span class="badge-graph-link">10 vrk ↗</span>
-        </div>
-        <div class="badge-split">
-          <div class="badge-metric">
-            <span class="badge-kicker">Alin</span>
-            <span class="stat-val" id="badge-min-val">--°</span>
-            <span class="badge-sub" id="badge-min-sub">Valitse paikka</span>
-          </div>
-          <div class="badge-metric">
-            <span class="badge-kicker">Ylin</span>
-            <span class="stat-val" id="badge-max-val">--°</span>
-            <span class="badge-sub" id="badge-max-sub">Valitse paikka</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="stat-badge" id="badge-max-rain" role="button" tabindex="0" title="Klikkaa avataksesi 10 päivän sade-ennusteen graafin">
-        <div class="badge-top">
-          <span class="badge-label" id="badge-rain-label">Paikka 1</span>
-          <span class="badge-graph-link">10 vrk ↗</span>
-        </div>
-        <div class="badge-split">
-          <div class="badge-metric">
-            <span class="badge-kicker">Sateisin</span>
-            <span class="stat-val" id="badge-rain-val">-- mm</span>
-            <span class="badge-sub" id="badge-rain-sub">Valitse paikka</span>
-          </div>
-          <div class="badge-metric">
-            <span class="badge-kicker">10 vrk yht.</span>
-            <span class="stat-val" id="badge-rain-total-val">-- mm</span>
-            <span class="badge-sub" id="badge-rain-total-sub">Valitse paikka</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <section id="observations-section" class="hidden" aria-label="Säähavainnot">
       <div class="grid" id="obs-grid" data-cols="1"></div>
     </section>
@@ -3534,7 +3494,7 @@
       const isRadar = nextView === "radar";
 
       $("weather-grid").classList.toggle("hidden", !isForecast);
-      $("location-badges").classList.toggle("hidden", !isForecast);
+      $("location-badges")?.classList.toggle("hidden", !isForecast);
       $("observations-section").classList.toggle("hidden", !isObs);
       $("radar-section").classList.toggle("hidden", !isRadar);
       $("nav-toolbar").classList.toggle("hidden", isRadar);
@@ -3573,6 +3533,7 @@
     }
 
     function setBadgeDefaults(title, sub, onClick) {
+      if (!$("badge-min-temp")) return;
       $("badge-min-label").textContent = title;
       $("badge-rain-label").textContent = title;
       [["badge-min-val", "--°"], ["badge-max-val", "--°"], ["badge-rain-val", "-- mm"], ["badge-rain-total-val", "-- mm"]].forEach(([id, txt]) => {
@@ -3590,6 +3551,7 @@
       const daily = state.weather[loc.key]?.daily;
       if (!daily?.time) return setBadgeDefaults(loc.shortName, "Ladataan...", () => {});
 
+      if (!$("badge-min-temp")) return;
       $("badge-min-label").textContent = loc.shortName;
       $("badge-rain-label").textContent = loc.shortName;
       $("badge-min-temp").onclick = () => openForecastChartModal(loc.key, "temp");
