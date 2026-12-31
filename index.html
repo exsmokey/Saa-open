@@ -1672,6 +1672,64 @@
       .p10-date { font-size: 0.6rem; }
       .p10-ico svg { width: 15px; height: 15px; }
     }
+
+    /* p10 dark mode */
+    .p10-backdrop {
+      --p10-bg: var(--bg, #f4f7fc);
+      --p10-surface: var(--card, var(--surface, #ffffff));
+      --p10-border: var(--border, #dde6f2);
+      --p10-text: var(--text, #0f1b33);
+      --p10-muted: var(--muted, #64748b);
+    }
+
+    :root[data-theme="dark"] .p10-backdrop,
+    body[data-theme="dark"] .p10-backdrop,
+    html.dark .p10-backdrop,
+    body.dark .p10-backdrop,
+    html.dark-theme .p10-backdrop,
+    body.dark-theme .p10-backdrop {
+      --p10-bg: var(--bg, #0b1220);
+      --p10-surface: var(--card, var(--surface-1, #121c2e));
+      --p10-border: var(--border, #1f2e47);
+      --p10-text: var(--text, #f1f5f9);
+      --p10-muted: var(--muted, #94a3b8);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .p10-backdrop {
+        --p10-bg: var(--bg, #0b1220);
+        --p10-surface: var(--card, var(--surface-1, #121c2e));
+        --p10-border: var(--border, #1f2e47);
+        --p10-text: var(--text, #f1f5f9);
+        --p10-muted: var(--muted, #94a3b8);
+      }
+    }
+
+    .p10-modal { background: var(--p10-bg) !important; color: var(--p10-text) !important; border-color: var(--p10-border) !important; }
+    .p10-kpi, .p10-chart-card, .p10-close { background: var(--p10-surface) !important; border-color: var(--p10-border) !important; }
+    .p10-close, .p10-chart-label, .p10-date { color: var(--p10-text) !important; }
+    .p10-kpi-label, .p10-kpi-sub, .p10-legend, .p10-dow { color: var(--p10-muted) !important; }
+    .p10-halo { stroke: var(--p10-surface) !important; }
+
+    :root[data-theme="dark"] .p10-kpi-val.is-max,
+    html.dark .p10-kpi-val.is-max,
+    body.dark .p10-kpi-val.is-max { color: #fbbf24 !important; }
+    :root[data-theme="dark"] .p10-kpi-val.is-min,
+    html.dark .p10-kpi-val.is-min,
+    body.dark .p10-kpi-val.is-min { color: #60a5fa !important; }
+    :root[data-theme="dark"] .p10-kpi-val.is-rain,
+    html.dark .p10-kpi-val.is-rain,
+    body.dark .p10-kpi-val.is-rain { color: #38bdf8 !important; }
+    :root[data-theme="dark"] .p10-tooltip,
+    html.dark .p10-tooltip,
+    body.dark .p10-tooltip { background: #1e293b !important; border: 1px solid rgba(255, 255, 255, 0.16); }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .p10-kpi-val.is-max { color: #fbbf24 !important; }
+      :root:not([data-theme="light"]) .p10-kpi-val.is-min { color: #60a5fa !important; }
+      :root:not([data-theme="light"]) .p10-kpi-val.is-rain { color: #38bdf8 !important; }
+      :root:not([data-theme="light"]) .p10-tooltip { background: #1e293b !important; border: 1px solid rgba(255, 255, 255, 0.16); }
+    }
 </style>
 </head>
 <body>
@@ -4655,10 +4713,10 @@
           return `
             <line x1="${cx(i).toFixed(1)}" y1="${tTop - 4}" x2="${cx(i).toFixed(1)}" y2="${rBase}" stroke="currentColor" stroke-opacity="0.06" stroke-width="1"></line>
             ${peakRing}
-            <circle class="p10-dot-max" data-idx="${i}" cx="${maxPts[i].x.toFixed(1)}" cy="${maxPts[i].y.toFixed(1)}" r="${isPeak ? 4.4 : 3.2}" fill="${maxCol}" stroke="var(--surface, #fff)" stroke-width="1.5"></circle>
+            <circle class="p10-dot-max" data-idx="${i}" cx="${maxPts[i].x.toFixed(1)}" cy="${maxPts[i].y.toFixed(1)}" r="${isPeak ? 4.4 : 3.2}" fill="${maxCol}" stroke="var(--p10-surface, #fff)" stroke-width="1.5"></circle>
             <text class="p10-halo" x="${maxPts[i].x.toFixed(1)}" y="${(maxPts[i].y - (isPeak ? 10 : 8.5)).toFixed(1)}" text-anchor="middle" font-size="${isPeak ? 12 : 11}" font-weight="800" fill="${maxTxtCol}">${fmtTemp(d.max)}</text>
             ${troughRing}
-            <circle class="p10-dot-min" data-idx="${i}" cx="${minPts[i].x.toFixed(1)}" cy="${minPts[i].y.toFixed(1)}" r="${isTrough ? 4.2 : 2.9}" fill="${isTrough ? "#1261d1" : "#7c96b8"}" stroke="var(--surface, #fff)" stroke-width="1.4"></circle>
+            <circle class="p10-dot-min" data-idx="${i}" cx="${minPts[i].x.toFixed(1)}" cy="${minPts[i].y.toFixed(1)}" r="${isTrough ? 4.2 : 2.9}" fill="${isTrough ? "#1261d1" : "#7c96b8"}" stroke="var(--p10-surface, #fff)" stroke-width="1.4"></circle>
             <text class="p10-halo" x="${minPts[i].x.toFixed(1)}" y="${(minPts[i].y + (isTrough ? 16.5 : 14.5)).toFixed(1)}" text-anchor="middle" font-size="${isTrough ? 11 : 10}" font-weight="${isTrough ? 800 : 700}" fill="${isTrough ? "var(--accent, #1261d1)" : "var(--muted, #64748b)"}">${fmtTemp(d.min)}</text>`;
         }).join("");
 
