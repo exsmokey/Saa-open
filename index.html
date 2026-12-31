@@ -2114,6 +2114,14 @@
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
     }
+    .lang-btn {
+      min-width: 38px;
+      padding-left: 8px;
+      padding-right: 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
 </style>
 </head>
 <body>
@@ -2142,6 +2150,7 @@
       </div>
       <div class="header-actions">
         <span class="updated" id="updated-time">Valitse paikka</span>
+        <button type="button" class="btn btn-glass lang-btn" id="lang-btn" onclick="cycleLang()" title="Vaihda kieli (FI / SV / EN)" aria-label="Vaihda kieli">FI</button>
         <button type="button" class="btn btn-glass" onclick="toggleTheme()" title="Vaihda vaalea / tumma teema" aria-label="Vaihda teema">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg>
         </button>
@@ -2398,7 +2407,8 @@
       tab: "weather_active_tab_v1",
       cols: "weather_grid_cols_v1",
       scope: "weather_search_scope_v1",
-      theme: "weather_theme"
+      theme: "weather_theme",
+      lang: "weather_lang"
     };
     const QUICK_CITIES = [
       "Helsinki", "Tampere", "Turku", "Oulu", "Rovaniemi", "Kuopio",
@@ -5636,5 +5646,462 @@
       });
     })();
 </script>
+  <script>
+    (function () {
+      const LANG_KEY = "weather_lang";
+      const LANGS = ["fi", "sv", "en"];
+      let currentLang = "fi";
+      try {
+        const saved = localStorage.getItem(LANG_KEY);
+        if (LANGS.includes(saved)) currentLang = saved;
+      } catch {}
+
+      const EXACT = {
+        sv: {
+          "Selkeä sää yhdellä vilkaisulla": "Klart väder med en blick",
+          "Valitse paikka": "Välj plats",
+          "Ennuste": "Prognos",
+          "Havainnot": "Observationer",
+          "Sadetutka": "Regnradar",
+          "Vaihda vaalea / tumma teema": "Byt ljust / mörkt tema",
+          "Vaihda teema": "Byt tema",
+          "Päivitä tiedot": "Uppdatera data",
+          "Näkymävalinta": "Vyval",
+          "Vaihda kieli (FI / SV / EN)": "Byt språk (FI / SV / EN)",
+          "Vaihda kieli": "Byt språk",
+          "Näytä 1 paikka": "Visa 1 plats",
+          "Näytä 2 paikkaa rinnakkain": "Visa 2 platser bredvid varandra",
+          "Näytä 3 paikkaa rinnakkain": "Visa 3 platser bredvid varandra",
+          "Valitse paikkakunta": "Välj ort",
+          "Hae paikkakuntaa...": "Sök ort...",
+          "Käytä nykyistä sijaintia": "Använd nuvarande plats",
+          "Suomi": "Finland",
+          "Koko maailma": "Hela världen",
+          "Vaihda paikka": "Byt plats",
+          "Poista": "Ta bort",
+          "Lisää paikka": "Lägg till plats",
+          "Sulje": "Stäng",
+          "NYT": "NU",
+          "Tänään": "Idag",
+          "Huomenna": "Imorgon",
+          "Su": "Sö", "Ma": "Må", "Ti": "Ti", "Ke": "On", "To": "To", "Pe": "Fr", "La": "Lö",
+          "Sunnuntai": "Söndag", "Maanantai": "Måndag", "Tiistai": "Tisdag", "Keskiviikko": "Onsdag",
+          "Torstai": "Torsdag", "Perjantai": "Fredag", "Lauantai": "Lördag",
+          "Lämpötila": "Temperatur",
+          "Lämpö": "Temp",
+          "Tuuli": "Vind",
+          "Tuuli (puuska)": "Vind (byar)",
+          "Sade": "Nederbörd",
+          "Sade 1h": "Regn 1h",
+          "Sademäärä": "Nederbörd",
+          "Lumi": "Snö",
+          "Lumensyvyys": "Snödjup",
+          "Kosteus": "Fuktighet",
+          "Ilmankosteus": "Luftfuktighet",
+          "Lämpötila & sade": "Temperatur & nederbörd",
+          "Ylin": "Högst",
+          "Alin": "Lägst",
+          "Yhteensä": "Totalt",
+          "10 vrk": "10 dygn",
+          "30 vrk": "30 dygn",
+          "10 vrk ↗": "10 dygn ↗",
+          "30 vrk ↗": "30 dygn ↗",
+          "10 vrk yhteensä": "Totalt 10 dygn",
+          "10 vrk yht.": "10 dygn tot.",
+          "Koko jakson kertymä": "Total nederbörd under perioden",
+          "Sateisin": "Regnigast",
+          "Sateisin päivä": "Regnigaste dagen",
+          "Sadepäivät": "Regndagar",
+          "Ei sadetta": "Ingen nederbörd",
+          "Poutajakso": "Torrperiod",
+          "Keskiarvo": "Medelvärde",
+          "Päiväkeskiarvo": "Dygnsmedel",
+          "10 vrk päiväkeskiarvo": "10 dygns dygnsmedel",
+          "10 vrk keskiarvo": "10 dygns medel",
+          "10 vrk keskituuli": "10 dygns medelvind",
+          "Vaihteluväli": "Intervall",
+          "Alin ja ylin": "Lägst och högst",
+          "Voimakkain puuska": "Kraftigaste by",
+          "Ei dataa": "Ingen data",
+          "≥ 0,2 mm sadetta": "≥ 0,2 mm nederbörd",
+          "Säähavainnot": "Väderobservationer",
+          "Klo": "Kl",
+          "Mitattu arvo": "Uppmätt värde",
+          "Puuska suluissa": "Byar inom parentes",
+          "Havaintoasema:": "Observationsstation:",
+          "Etäisyys:": "Avstånd:",
+          "Näytä asematiedot": "Visa stationsinfo",
+          "Piilota tuntitaulukko": "Dölj timtabell",
+          "Tuore havainto": "Färsk observation",
+          "Havainto yli 30 min vanha": "Observation över 30 min gammal",
+          "Haetaan säähavaintoja...": "Hämtar väderobservationer...",
+          "Haetaan havaintotilastoja...": "Hämtar observationsstatistik...",
+          "Ei havaintoja lähialueelta": "Inga observationer i närheten",
+          "Havaintograafi": "Observationsgraf",
+          "Lämpötila (°C) & sade (mm)": "Temperatur (°C) & nederbörd (mm)",
+          "12 h lämpötila (°C) & sade (mm)": "12 h temperatur (°C) & nederbörd (mm)",
+          "Avaa 10 vuorokauden lämpötila- ja sade-ennuste": "Öppna 10-dygns temperatur- och nederbördsprognos",
+          "10 vrk ennustegraafi": "10-dygns prognosgraf",
+          "vuorokauden lämpötila (°C)": "dygnstemperatur (°C)",
+          "keskituuli ja puuskat (m/s)": "medelvind och byar (m/s)",
+          "vuorokauden sadekertymä (mm)": "dygnsnederbörd (mm)",
+          "päivittäinen lumensyvyys (cm)": "dagligt snödjup (cm)",
+          "suhteellinen kosteus (%)": "relativ luftfuktighet (%)",
+          "Ilmatieteen laitoksen sadealueet · viimeiset 2 h": "Meteorologiska institutets regnområden · senaste 2 h",
+          "Ladataan...": "Laddar...",
+          "Interaktiivinen sadetutkakartta": "Interaktiv regnradarkarta",
+          "Toista tai keskeytä tutka-animaatio": "Spela eller pausa radaranimation",
+          "Toista animaatio": "Spela animation",
+          "Tietosuoja": "Integritet",
+          "Miten POUTA käsittelee tietojasi": "Hur POUTA hanterar dina uppgifter",
+          "Selkeää": "Klart", "Enimmäkseen selkeää": "Mestadels klart", "Puolipilvistä": "Halvklart", "Pilvistä": "Mulet",
+          "Sumua": "Dimma", "Huurteista sumua": "Rimfrostdimma",
+          "Kevyttä tihkua": "Lätt duggregn", "Tihkusadetta": "Duggregn", "Tiheää tihkua": "Tätt duggregn",
+          "Jäätävää tihkua": "Underkylt duggregn", "Tiheää jäätävää tihkua": "Tätt underkylt duggregn",
+          "Heikkoa vesisadetta": "Lätt regn", "Vesisadetta": "Regn", "Voimakasta vesisadetta": "Kraftigt regn",
+          "Jäätävää sadetta": "Underkylt regn", "Voimakasta jäätävää sadetta": "Kraftigt underkylt regn",
+          "Heikkoa lumisadetta": "Lätt snöfall", "Lumisadetta": "Snöfall", "Runsasta lumisadetta": "Ymnigt snöfall", "Lumijyväsiä": "Kornsnö",
+          "Heikkoja sadekuuroja": "Lätta regnskurar", "Sadekuuroja": "Regnskurar", "Voimakkaita sadekuuroja": "Kraftiga regnskurar",
+          "Heikkoja lumikuuroja": "Lätta snöbyar", "Lumikuuroja": "Snöbyar",
+          "Ukkosta": "Åska", "Ukkosta ja rakeita": "Åska och hagel", "Voimakasta ukkosta": "Kraftig åska",
+          "Vaihtelevaa": "Växlande",
+          "Pohjois": "Nord", "Koillis": "Nordost", "Itä": "Ost", "Kaakkois": "Sydost",
+          "Etelä": "Syd", "Lounais": "Sydväst", "Länsi": "Väst", "Luoteis": "Nordväst",
+          "Pohjoistuulta": "Nordlig vind", "Koillistuulta": "Nordostlig vind", "Itätuulta": "Ostlig vind", "Kaakkoistuulta": "Sydostlig vind",
+          "Etelätuulta": "Sydlig vind", "Lounaistuulta": "Sydvästlig vind", "Länsituulta": "Västlig vind", "Luoteistuulta": "Nordvästlig vind",
+          "heikko": "lätt", "kohtalainen": "måttlig", "voimakas": "kraftig",
+          "lämpö": "temperatur", "tuuli": "vind", "sade": "nederbörd", "lumi": "snö", "kosteus": "fuktighet"
+        },
+        en: {
+          "Selkeä sää yhdellä vilkaisulla": "Clear weather at a glance",
+          "Valitse paikka": "Select location",
+          "Ennuste": "Forecast",
+          "Havainnot": "Observations",
+          "Sadetutka": "Rain radar",
+          "Vaihda vaalea / tumma teema": "Toggle light / dark theme",
+          "Vaihda teema": "Toggle theme",
+          "Päivitä tiedot": "Refresh data",
+          "Näkymävalinta": "View selection",
+          "Vaihda kieli (FI / SV / EN)": "Change language (FI / SV / EN)",
+          "Vaihda kieli": "Change language",
+          "Näytä 1 paikka": "Show 1 location",
+          "Näytä 2 paikkaa rinnakkain": "Show 2 locations side by side",
+          "Näytä 3 paikkaa rinnakkain": "Show 3 locations side by side",
+          "Valitse paikkakunta": "Select location",
+          "Hae paikkakuntaa...": "Search location...",
+          "Käytä nykyistä sijaintia": "Use current location",
+          "Suomi": "Finland",
+          "Koko maailma": "Worldwide",
+          "Vaihda paikka": "Change location",
+          "Poista": "Remove",
+          "Lisää paikka": "Add location",
+          "Sulje": "Close",
+          "NYT": "NOW",
+          "Tänään": "Today",
+          "Huomenna": "Tomorrow",
+          "Su": "Sun", "Ma": "Mon", "Ti": "Tue", "Ke": "Wed", "To": "Thu", "Pe": "Fri", "La": "Sat",
+          "Sunnuntai": "Sunday", "Maanantai": "Monday", "Tiistai": "Tuesday", "Keskiviikko": "Wednesday",
+          "Torstai": "Thursday", "Perjantai": "Friday", "Lauantai": "Saturday",
+          "Lämpötila": "Temperature",
+          "Lämpö": "Temp",
+          "Tuuli": "Wind",
+          "Tuuli (puuska)": "Wind (gust)",
+          "Sade": "Rain",
+          "Sade 1h": "Rain 1h",
+          "Sademäärä": "Precipitation",
+          "Lumi": "Snow",
+          "Lumensyvyys": "Snow depth",
+          "Kosteus": "Humidity",
+          "Ilmankosteus": "Humidity",
+          "Lämpötila & sade": "Temperature & rain",
+          "Ylin": "High",
+          "Alin": "Low",
+          "Yhteensä": "Total",
+          "10 vrk": "10 d",
+          "30 vrk": "30 d",
+          "10 vrk ↗": "10 d ↗",
+          "30 vrk ↗": "30 d ↗",
+          "10 vrk yhteensä": "10-day total",
+          "10 vrk yht.": "10 d total",
+          "Koko jakson kertymä": "Total over period",
+          "Sateisin": "Wettest",
+          "Sateisin päivä": "Wettest day",
+          "Sadepäivät": "Rainy days",
+          "Ei sadetta": "No rain",
+          "Poutajakso": "Dry spell",
+          "Keskiarvo": "Average",
+          "Päiväkeskiarvo": "Daily average",
+          "10 vrk päiväkeskiarvo": "10-day daily average",
+          "10 vrk keskiarvo": "10-day average",
+          "10 vrk keskituuli": "10-day avg wind",
+          "Vaihteluväli": "Range",
+          "Alin ja ylin": "Low and high",
+          "Voimakkain puuska": "Strongest gust",
+          "Ei dataa": "No data",
+          "≥ 0,2 mm sadetta": "≥ 0.2 mm rain",
+          "Säähavainnot": "Weather observations",
+          "Klo": "Time",
+          "Mitattu arvo": "Measured value",
+          "Puuska suluissa": "Gust in parentheses",
+          "Havaintoasema:": "Observation station:",
+          "Etäisyys:": "Distance:",
+          "Näytä asematiedot": "Show station info",
+          "Piilota tuntitaulukko": "Hide hourly table",
+          "Tuore havainto": "Fresh observation",
+          "Havainto yli 30 min vanha": "Observation over 30 min old",
+          "Haetaan säähavaintoja...": "Fetching observations...",
+          "Haetaan havaintotilastoja...": "Fetching observation stats...",
+          "Ei havaintoja lähialueelta": "No nearby observations",
+          "Havaintograafi": "Observation chart",
+          "Lämpötila (°C) & sade (mm)": "Temperature (°C) & rain (mm)",
+          "12 h lämpötila (°C) & sade (mm)": "12 h temperature (°C) & rain (mm)",
+          "Avaa 10 vuorokauden lämpötila- ja sade-ennuste": "Open 10-day temperature and rain forecast",
+          "10 vrk ennustegraafi": "10-day forecast chart",
+          "vuorokauden lämpötila (°C)": "daily temperature (°C)",
+          "keskituuli ja puuskat (m/s)": "average wind and gusts (m/s)",
+          "vuorokauden sadekertymä (mm)": "daily precipitation (mm)",
+          "päivittäinen lumensyvyys (cm)": "daily snow depth (cm)",
+          "suhteellinen kosteus (%)": "relative humidity (%)",
+          "Ilmatieteen laitoksen sadealueet · viimeiset 2 h": "FMI rain areas · last 2 h",
+          "Ladataan...": "Loading...",
+          "Interaktiivinen sadetutkakartta": "Interactive rain radar map",
+          "Toista tai keskeytä tutka-animaatio": "Play or pause radar animation",
+          "Toista animaatio": "Play animation",
+          "Tietosuoja": "Privacy",
+          "Miten POUTA käsittelee tietojasi": "How POUTA handles your data",
+          "Selkeää": "Clear", "Enimmäkseen selkeää": "Mostly clear", "Puolipilvistä": "Partly cloudy", "Pilvistä": "Overcast",
+          "Sumua": "Fog", "Huurteista sumua": "Freezing fog",
+          "Kevyttä tihkua": "Light drizzle", "Tihkusadetta": "Drizzle", "Tiheää tihkua": "Dense drizzle",
+          "Jäätävää tihkua": "Freezing drizzle", "Tiheää jäätävää tihkua": "Dense freezing drizzle",
+          "Heikkoa vesisadetta": "Light rain", "Vesisadetta": "Rain", "Voimakasta vesisadetta": "Heavy rain",
+          "Jäätävää sadetta": "Freezing rain", "Voimakasta jäätävää sadetta": "Heavy freezing rain",
+          "Heikkoa lumisadetta": "Light snow", "Lumisadetta": "Snow", "Runsasta lumisadetta": "Heavy snow", "Lumijyväsiä": "Snow grains",
+          "Heikkoja sadekuuroja": "Light rain showers", "Sadekuuroja": "Rain showers", "Voimakkaita sadekuuroja": "Heavy rain showers",
+          "Heikkoja lumikuuroja": "Light snow showers", "Lumikuuroja": "Snow showers",
+          "Ukkosta": "Thunderstorm", "Ukkosta ja rakeita": "Thunderstorm and hail", "Voimakasta ukkosta": "Severe thunderstorm",
+          "Vaihtelevaa": "Variable",
+          "Pohjois": "North", "Koillis": "Northeast", "Itä": "East", "Kaakkois": "Southeast",
+          "Etelä": "South", "Lounais": "Southwest", "Länsi": "West", "Luoteis": "Northwest",
+          "Pohjoistuulta": "North wind", "Koillistuulta": "Northeast wind", "Itätuulta": "East wind", "Kaakkoistuulta": "Southeast wind",
+          "Etelätuulta": "South wind", "Lounaistuulta": "Southwest wind", "Länsituulta": "West wind", "Luoteistuulta": "Northwest wind",
+          "heikko": "light", "kohtalainen": "moderate", "voimakas": "heavy",
+          "lämpö": "temp", "tuuli": "wind", "sade": "rain", "lumi": "snow", "kosteus": "humidity"
+        }
+      };
+
+      const FOOTER_HTML = {
+        sv: 'Väderprognos: MET Norway / Open-Meteo · Väderobservationer &amp; regnradar: Meteorologiska institutet (öppna data) · Ortnamn: BigDataCloud · POUTA © 2026 · <button type="button" class="link-btn" onclick="$(\'privacy-modal\').classList.remove(\'hidden\')">Integritet</button>',
+        en: 'Forecast: MET Norway / Open-Meteo · Observations &amp; rain radar: Finnish Meteorological Institute (open data) · Place name: BigDataCloud · POUTA © 2026 · <button type="button" class="link-btn" onclick="$(\'privacy-modal\').classList.remove(\'hidden\')">Privacy</button>'
+      };
+
+      const PRIVACY_HTML = {
+        sv: `
+          <p><strong>Ingen spårning eller egen server:</strong> POUTA fungerar helt i din webbläsare. Appen använder inga cookies, analysverktyg, annonsnätverk eller användarkonton, och samlar inte in uppgifter till någon egen server.</p>
+          <p><strong>Platsdata (valfritt):</strong> Positionering startar först när du trycker på <em>”Använd nuvarande plats”</em>. Appen begär ungefärlig position och avrundar koordinaterna till två decimaler (cirka 1 km noggrannhet) före lagring och förfrågningar. Om behörighet ges uppdateras din plats i bakgrunden först när du rör dig minst 2 km.</p>
+          <p><strong>Lokal lagring:</strong> Dina valda orter, aktiv flik, antal kolumner, sökområde, språk och tema lagras endast i webbläsarens lokala minne (localStorage).</p>
+          <p><strong>Externa tjänster:</strong> Hämtning av väderdata och kartor skickar vanliga nätverksförfrågningar direkt till följande tjänster:</p>
+          <ul class="privacy-list">
+            <li><strong>Open-Meteo</strong> – ortssökning och väderprognoser</li>
+            <li><strong>Meteorologiska institutet (FMI)</strong> – väderobservationer, varningar och regnradar</li>
+            <li><strong>BigDataCloud</strong> – ortnamn vid positionering</li>
+            <li><strong>OpenStreetMap / OpenTopoMap</strong> – bakgrundskartor för regnradarn</li>
+          </ul>`,
+        en: `
+          <p><strong>No tracking or backend server:</strong> POUTA runs entirely in your browser. The app uses no cookies, analytics, ad networks, or user accounts, and does not collect data on any server of its own.</p>
+          <p><strong>Location data (optional):</strong> Location is only requested when you tap <em>“Use current location”</em>. Coordinates are rounded to two decimal places (approx. 1 km accuracy) before saving or querying. If permitted, your location updates in the background only after moving at least 2 km.</p>
+          <p><strong>Local storage:</strong> Your selected locations, active tab, column count, search scope, language, and theme are saved only in your browser’s localStorage.</p>
+          <p><strong>External APIs:</strong> Fetching weather data and maps sends standard network requests directly to the following services:</p>
+          <ul class="privacy-list">
+            <li><strong>Open-Meteo</strong> – location search and weather forecasts</li>
+            <li><strong>Finnish Meteorological Institute (FMI)</strong> – observations, warnings, and rain radar</li>
+            <li><strong>BigDataCloud</strong> – reverse geocoding when using location</li>
+            <li><strong>OpenStreetMap / OpenTopoMap</strong> – radar base maps</li>
+          </ul>`
+      };
+
+      const footerEl = document.querySelector("footer");
+      const privacyStepsEl = document.querySelector("#privacy-modal .install-steps");
+      const origFooterHtml = footerEl ? footerEl.innerHTML : "";
+      const origPrivacyHtml = privacyStepsEl ? privacyStepsEl.innerHTML : "";
+
+      const origText = new WeakMap();
+      const lastText = new WeakMap();
+      const origAttr = new WeakMap();
+      const lastAttr = new WeakMap();
+      const ATTRS = ["title", "placeholder", "aria-label"];
+
+      function translateStr(raw, lang) {
+        if (lang === "fi" || !raw) return raw;
+        const mLead = raw.match(/^\s*/)[0];
+        const mTrail = raw.match(/\s*$/)[0];
+        const s = raw.trim();
+        if (!s) return raw;
+        const dict = EXACT[lang];
+        if (dict[s]) return mLead + dict[s] + mTrail;
+
+        let out = s;
+        let m;
+        if ((m = s.match(/^Näytä tuntitaulukko \((\d+) h\)$/))) {
+          out = lang === "sv" ? `Visa timtabell (${m[1]} h)` : `Show hourly table (${m[1]} h)`;
+        } else if ((m = s.match(/^Viimeiset (\d+) h$/))) {
+          out = lang === "sv" ? `Senaste ${m[1]} h` : `Last ${m[1]} h`;
+        } else if ((m = s.match(/^klo (\d{1,2}[:.]\d{2})$/))) {
+          out = lang === "sv" ? `kl. ${m[1]}` : m[1];
+        } else if ((m = s.match(/^Päivitetty klo (\d{1,2}[:.]\d{2})( · FMI avoin data)?$/))) {
+          const suffix = m[2] ? (lang === "sv" ? " · FMI öppna data" : " · FMI open data") : "";
+          out = lang === "sv" ? `Uppdaterad kl. ${m[1]}${suffix}` : `Updated ${m[1]}${suffix}`;
+        } else if ((m = s.match(/^Päivitetty (\d{1,2}[:.]\d{2})$/))) {
+          out = lang === "sv" ? `Uppdaterad ${m[1]}` : `Updated ${m[1]}`;
+        } else if ((m = s.match(/^(\d+) pv$/))) {
+          out = lang === "sv" ? `${m[1]} d` : `${m[1]} d`;
+        } else if ((m = s.match(/^(\d+) sadepv$/))) {
+          out = lang === "sv" ? `${m[1]} regnd` : `${m[1]} rainy d`;
+        } else if ((m = s.match(/^10 vrk ka\.: (.+)$/))) {
+          out = lang === "sv" ? `10 d medel: ${m[1]}` : `10 d avg: ${m[1]}`;
+        } else if ((m = s.match(/^10 vrk ylin puuska: (.+)$/))) {
+          out = lang === "sv" ? `10 d högsta by: ${m[1]}` : `10 d max gust: ${m[1]}`;
+        } else if ((m = s.match(/^10 vrk yht\.: (.+)$/))) {
+          out = lang === "sv" ? `10 d tot.: ${m[1]}` : `10 d total: ${m[1]}`;
+        } else if ((m = s.match(/^täydennetty: (.+)$/))) {
+          const parts = m[1].split(",").map((p) => dict[p.trim()] || p.trim()).join(", ");
+          out = lang === "sv" ? `kompletterad: ${parts}` : `supplemented: ${parts}`;
+        } else if ((m = s.match(/^Havaintoasema: (.+)$/))) {
+          out = lang === "sv" ? `Station: ${m[1]}` : `Station: ${m[1]}`;
+        } else if ((m = s.match(/^Havaintojen haku epäonnistui \((.+)\)\.$/))) {
+          out = lang === "sv" ? `Kunde inte hämta observationer (${m[1]}).` : `Failed to fetch observations (${m[1]}).`;
+        } else if ((m = s.match(/^(Su|Ma|Ti|Ke|To|Pe|La) (\d{1,2}\.\d{1,2}\.)$/))) {
+          out = `${dict[m[1]] || m[1]} ${m[2]}`;
+        } else if ((m = s.match(/^(Pohjois|Koillis|Itä|Kaakkois|Etelä|Lounais|Länsi|Luoteis) · (\d+°)$/))) {
+          out = `${dict[m[1]] || m[1]} · ${m[2]}`;
+        } else if ((m = s.match(/^(Pohjoistuulta|Koillistuulta|Itätuulta|Kaakkoistuulta|Etelätuulta|Lounaistuulta|Länsituulta|Luoteistuulta) \((\d+°)\)$/))) {
+          out = `${dict[m[1]] || m[1]} (${m[2]})`;
+        } else if ((m = s.match(/^(.+) \((heikko|kohtalainen|voimakas)\)$/))) {
+          const base = dict[m[1]] || m[1];
+          out = `${base} (${dict[m[2]] || m[2]})`;
+        } else if ((m = s.match(/^(.+) – (.+) \((10 vrk|30 vrk)\)$/))) {
+          const met = dict[m[1]] || m[1];
+          const per = dict[m[3]] || m[3];
+          out = `${met} – ${m[2]} (${per})`;
+        } else if ((m = s.match(/^(.+) · (vuorokauden lämpötila \(°C\)|keskituuli ja puuskat \(m\/s\)|vuorokauden sadekertymä \(mm\)|päivittäinen lumensyvyys \(cm\)|suhteellinen kosteus \(%\))$/))) {
+          out = `${m[1]} · ${dict[m[2]] || m[2]}`;
+        }
+
+        return mLead + out + mTrail;
+      }
+
+      function processTextNode(node) {
+        if (!node || !node.parentElement) return;
+        const tag = node.parentElement.tagName;
+        if (tag === "SCRIPT" || tag === "STYLE") return;
+        if (node.parentElement.closest("#privacy-modal .install-steps, footer")) return;
+
+        const val = node.nodeValue;
+        if (!origText.has(node) || val !== lastText.get(node)) {
+          origText.set(node, val);
+        }
+        const src = origText.get(node);
+        const next = currentLang === "fi" ? src : translateStr(src, currentLang);
+        if (next !== val) {
+          lastText.set(node, next);
+          node.nodeValue = next;
+        }
+      }
+
+      function processElementAttrs(el) {
+        if (!el || el.nodeType !== 1) return;
+        let oMap = origAttr.get(el);
+        let lMap = lastAttr.get(el);
+        for (const a of ATTRS) {
+          if (!el.hasAttribute(a)) continue;
+          const val = el.getAttribute(a);
+          if (!oMap) { oMap = {}; origAttr.set(el, oMap); }
+          if (!lMap) { lMap = {}; lastAttr.set(el, lMap); }
+          if (!(a in oMap) || val !== lMap[a]) {
+            oMap[a] = val;
+          }
+          const src = oMap[a];
+          const next = currentLang === "fi" ? src : translateStr(src, currentLang);
+          if (next !== val) {
+            lMap[a] = next;
+            el.setAttribute(a, next);
+          }
+        }
+      }
+
+      function translateSubtree(root) {
+        if (!root) return;
+        if (root.nodeType === 3) {
+          processTextNode(root);
+          return;
+        }
+        if (root.nodeType !== 1) return;
+        processElementAttrs(root);
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+        let cur;
+        while ((cur = walker.nextNode())) {
+          if (cur.nodeType === 3) processTextNode(cur);
+          else processElementAttrs(cur);
+        }
+      }
+
+      const observer = new MutationObserver((mutations) => {
+        if (currentLang === "fi") return;
+        observer.disconnect();
+        try {
+          for (const m of mutations) {
+            if (m.type === "characterData") {
+              processTextNode(m.target);
+            } else if (m.type === "attributes") {
+              processElementAttrs(m.target);
+            } else if (m.type === "childList") {
+              m.addedNodes.forEach((n) => translateSubtree(n));
+            }
+          }
+        } finally {
+          observer.observe(document.body, {
+            childList: true,
+            subtree: true,
+            characterData: true,
+            attributes: true,
+            attributeFilter: ATTRS
+          });
+        }
+      });
+
+      function applyLanguage(lang) {
+        currentLang = LANGS.includes(lang) ? lang : "fi";
+        document.documentElement.lang = currentLang;
+        const btn = document.getElementById("lang-btn");
+        if (btn) btn.textContent = currentLang.toUpperCase();
+        try { localStorage.setItem(LANG_KEY, currentLang); } catch {}
+
+        observer.disconnect();
+        try {
+          if (footerEl) footerEl.innerHTML = currentLang === "fi" ? origFooterHtml : FOOTER_HTML[currentLang];
+          if (privacyStepsEl) privacyStepsEl.innerHTML = currentLang === "fi" ? origPrivacyHtml : PRIVACY_HTML[currentLang];
+          translateSubtree(document.body);
+        } finally {
+          if (currentLang !== "fi") {
+            observer.observe(document.body, {
+              childList: true,
+              subtree: true,
+              characterData: true,
+              attributes: true,
+              attributeFilter: ATTRS
+            });
+          }
+        }
+      }
+
+      window.cycleLang = function () {
+        const next = LANGS[(LANGS.indexOf(currentLang) + 1) % LANGS.length];
+        applyLanguage(next);
+      };
+
+      if (currentLang !== "fi") {
+        applyLanguage(currentLang);
+      }
+    })();
+  </script>
 </body>
 </html>
