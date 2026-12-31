@@ -1774,6 +1774,35 @@
         font-size: 0.76rem;
       }
     }
+
+    /* Sadetutkan kokoruututila */
+    body.radar-fs { overflow: hidden !important; }
+    body.radar-fs .radar-map-wrap {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      z-index: 9990 !important;
+      border-radius: 0 !important;
+      margin: 0 !important;
+      border: none !important;
+    }
+    body.radar-fs .radar-controls {
+      position: fixed !important;
+      left: 12px !important;
+      right: 12px !important;
+      bottom: max(14px, env(safe-area-inset-bottom)) !important;
+      z-index: 9995 !important;
+      max-width: 680px !important;
+      margin: 0 auto !important;
+      padding: 8px 10px !important;
+      border-radius: 16px !important;
+      background: var(--card-bg, rgba(15, 23, 42, 0.9)) !important;
+      border: 1px solid var(--border, rgba(148, 163, 184, 0.28)) !important;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35) !important;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
 </style>
 </head>
 <body>
@@ -1917,6 +1946,9 @@
           </button>
           <button type="button" class="radar-btn" onclick="recenterRadarMap()" title="Keskitä kohteisiin" aria-label="Keskitä kartta">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
+          </button>
+          <button type="button" class="radar-btn" id="radar-expand-btn" onclick="toggleRadarFullscreen()" title="Laajenna sadetutka" aria-label="Laajenna sadetutka">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
           </button>
         </div>
 
@@ -3989,6 +4021,7 @@
         updateRadarMarkers();
         recenterRadarMap();
         loadRadarFrames();
+        scheduleRadarAutoplay();
         if (typeof ResizeObserver !== "undefined") {
           radar.resizeObserver = new ResizeObserver(() => state.view === "radar" && radar.map?.invalidateSize());
           radar.resizeObserver.observe(mapEl);
@@ -3997,6 +4030,7 @@
       } else {
         setTimeout(() => { radar.map.invalidateSize(); updateRadarMarkers(); }, 80);
         if (!radar.frames.length) loadRadarFrames();
+        scheduleRadarAutoplay();
       }
     }
 
@@ -4021,6 +4055,52 @@
       const btn = $("radar-play-btn");
       if (btn) { btn.textContent = "▶"; btn.classList.remove("playing"); }
     }
+
+    let _radarAutoTimer = null;
+    function scheduleRadarAutoplay() {
+      if (_radarAutoTimer) { clearInterval(_radarAutoTimer); _radarAutoTimer = null; }
+      let tries = 0;
+      const tryStart = () => {
+        if (typeof state !== "undefined" && state.view !== "radar") return true;
+        if (radar.timer) return true;
+        if (radar.frames && radar.frames.length >= 2) {
+          toggleRadarPlayback();
+          return true;
+        }
+        return ++tries >= 25;
+      };
+      if (tryStart()) return;
+      _radarAutoTimer = setInterval(() => {
+        if (tryStart()) {
+          clearInterval(_radarAutoTimer);
+          _radarAutoTimer = null;
+        }
+      }, 400);
+    }
+
+    const RADAR_ICO_EXPAND = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
+    const RADAR_ICO_COLLAPSE = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
+
+    function toggleRadarFullscreen(force) {
+      const next = typeof force === "boolean" ? force : !document.body.classList.contains("radar-fs");
+      document.body.classList.toggle("radar-fs", next);
+      const btn = $("radar-expand-btn");
+      if (btn) {
+        btn.innerHTML = next ? RADAR_ICO_COLLAPSE : RADAR_ICO_EXPAND;
+        btn.title = next ? "Pienennä sadetutka" : "Laajenna sadetutka";
+        btn.setAttribute("aria-label", btn.title);
+      }
+      if (radar.map) {
+        radar.map.invalidateSize();
+        setTimeout(() => radar.map?.invalidateSize(), 160);
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && document.body.classList.contains("radar-fs")) {
+        toggleRadarFullscreen(false);
+      }
+    });
 
     function toggleRadarPlayback() {
       if (radar.frames.length < 2) return;
