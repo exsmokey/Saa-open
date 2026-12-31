@@ -1803,6 +1803,27 @@
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
     }
+
+    /* Sadetutkan laadun tuntu: crossfade, dynaaminen blur ja blend */
+    #radar-map { --radar-blur: 0px; }
+    .radar-wms-layer {
+      transition: opacity 0.28s linear !important;
+      filter: blur(var(--radar-blur));
+      image-rendering: auto;
+      mix-blend-mode: multiply;
+      will-change: opacity;
+    }
+    :root[data-theme="dark"] .radar-wms-layer,
+    body[data-theme="dark"] .radar-wms-layer,
+    html.dark .radar-wms-layer,
+    body.dark .radar-wms-layer {
+      mix-blend-mode: normal;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .radar-wms-layer {
+        mix-blend-mode: normal;
+      }
+    }
 </style>
 </head>
 <body>
@@ -4050,6 +4071,7 @@
     }
 
     function stopRadarAnimation() {
+      clearTimeout(radar.timer);
       clearInterval(radar.timer);
       radar.timer = null;
       const btn = $("radar-play-btn");
@@ -4107,7 +4129,17 @@
       if (radar.timer) return stopRadarAnimation();
       const btn = $("radar-play-btn");
       if (btn) { btn.textContent = "⏸"; btn.classList.add("playing"); }
-      radar.timer = setInterval(() => setRadarFrame((radar.idx + 1) % radar.frames.length), 700);
+      const tick = () => {
+        if (!radar.frames.length || (typeof state !== "undefined" && state.view !== "radar")) {
+          return stopRadarAnimation();
+        }
+        const nextIdx = (radar.idx + 1) % radar.frames.length;
+        setRadarFrame(nextIdx);
+        const delay = nextIdx === radar.frames.length - 1 ? 1200 : 550;
+        radar.timer = setTimeout(tick, delay);
+      };
+      const initialDelay = radar.idx === radar.frames.length - 1 ? 450 : 550;
+      radar.timer = setTimeout(tick, initialDelay);
     }
 
     function loadRadarFrames() {
@@ -4130,7 +4162,9 @@
           time: frame.iso,
           opacity: i === radar.frames.length - 1 ? 0.72 : 0,
           zIndex: 10 + i,
-          maxZoom: 15
+          className: "radar-wms-layer",
+          maxNativeZoom: 10,
+          maxZoom: 12
         }).addTo(radar.map)
       );
 
@@ -4138,6 +4172,18 @@
       slider.min = "0";
       slider.max = String(radar.frames.length - 1);
       setRadarFrame(radar.frames.length - 1);
+      if (!radar._fxBound && radar.map) {
+        radar._fxBound = true;
+        radar.map.setMaxZoom(12);
+        const syncBlur = () => {
+          const z = radar.map.getZoom();
+          const b = z <= 7 ? "0px" : z === 8 ? "0.5px" : z === 9 ? "1px" : z === 10 ? "1.5px" : "2.2px";
+          const el = $("radar-map");
+          if (el) el.style.setProperty("--radar-blur", b);
+        };
+        radar.map.on("zoomend", syncBlur);
+        syncBlur();
+      }
     }
 
     /* ================= FMI OBSERVATIONS (LOCKED STATION) ================= */
