@@ -986,50 +986,299 @@
     .search-feedback { font-size: 0.73rem; color: var(--danger); text-align: left; }
 
     /* ================= OBSERVATIONS & RADAR ================= */
-    .obs-metrics-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
-    .obs-metrics-bottom { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .obs-live-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 2.5px rgba(34, 197, 94, 0.22);
+      margin-right: 5px;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+    .obs-live-dot.is-stale {
+      background: #f59e0b;
+      box-shadow: 0 0 0 2.5px rgba(245, 158, 11, 0.22);
+    }
+
+    .obs-metrics-top {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin-bottom: 9px;
+      font-variant-numeric: tabular-nums;
+    }
+    .obs-metrics-bottom {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 11px;
+      font-variant-numeric: tabular-nums;
+    }
 
     .obs-metric-box {
       background: var(--surface-2);
-      border: 1px solid transparent;
-      border-radius: 11px;
-      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
       min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .obs-metrics-bottom .obs-metric-box {
+      padding: 9px 10px;
+      border-radius: 12px;
+      gap: 2px;
     }
 
     .obs-hist-trigger {
       cursor: pointer;
       transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
     }
-
-    .obs-hist-trigger:hover { border-color: var(--accent); background-color: var(--accent-soft); transform: translateY(-1px); }
-    .obs-hist-trigger:active { transform: scale(0.98); }
+    .obs-hist-trigger:hover {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+    .obs-hist-trigger:active { transform: scale(0.985); }
 
     .obs-metric-label {
-      font-size: 0.66rem;
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
       color: var(--muted);
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 4px;
       min-width: 0;
+      white-space: nowrap;
+    }
+    .obs-lbl-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .obs-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .obs-dot.is-temp { background: #f59e0b; }
+    .obs-dot.is-wind { background: #1261d1; }
+
+    .hist-link-hint {
+      font-size: 0.58rem;
+      font-weight: 700;
+      color: var(--muted);
+      opacity: 0.85;
+      letter-spacing: 0;
+      text-transform: none;
+      flex-shrink: 0;
+    }
+    .obs-hist-trigger:hover .hist-link-hint { color: var(--accent); opacity: 1; }
+
+    .obs-metric-val {
+      font-size: 1.38rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      margin-top: 2px;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .obs-metric-val small { font-size: 0.68em; font-weight: 700; opacity: 0.9; }
+    .obs-metrics-bottom .obs-metric-val {
+      font-size: 1.02rem;
+      margin-top: 3px;
+    }
+    .obs-metric-val.is-rain { color: #0284c7; }
+    .obs-metric-val.is-wind { color: var(--accent, #1261d1); }
+    .obs-metric-sub {
+      font-size: 0.69rem;
+      color: var(--muted);
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .obs-temp { font-weight: 700; }
+
+    /* Interaktiivinen 12 h graafikortti */
+    .obs-chart-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px 10px;
+      margin-bottom: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+    .obs-chart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px 8px;
+    }
+    .obs-chart-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+    .obs-chart-wrap {
+      position: relative;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .obs-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+      cursor: pointer;
+      touch-action: pan-y;
+    }
+    .obs-halo {
+      paint-order: stroke;
+      stroke: var(--surface-2);
+      stroke-width: 3.5px;
+      stroke-linejoin: round;
+    }
+    .obs-axis {
+      display: grid;
+      margin-top: 3px;
+      text-align: center;
+      font-variant-numeric: proportional-nums;
+    }
+    .obs-hr {
+      font-size: 0.62rem;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 2px 0;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .obs-hr.is-active {
+      color: #0284c7;
+      font-weight: 800;
+      background: rgba(56, 163, 241, 0.14);
     }
 
-    .hist-link-hint { font-size: 0.6rem; font-weight: 700; color: var(--accent); opacity: 0.9; flex-shrink: 0; }
-    .obs-metric-val { font-size: 0.96rem; font-weight: 800; margin-top: 3px; display: flex; align-items: center; gap: 4px; }
-    .obs-temp { font-weight: 700; }
+    /* Avattava tuntitaulukko (haitari) */
+    .obs-table-acc {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      overflow: hidden;
+    }
+    .obs-table-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+    .obs-table-toggle:hover { background: var(--accent-soft); }
+    .obs-acc-chev {
+      transition: transform 0.18s ease;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .obs-table-acc.is-open .obs-acc-chev { transform: rotate(180deg); }
+    .obs-table-body {
+      display: none;
+      padding: 0 8px 6px;
+      border-top: 1px solid var(--border);
+    }
+    .obs-table-acc.is-open .obs-table-body { display: block; }
 
     .obs-table-header, .obs-row {
       display: grid;
-      grid-template-columns: 2.7rem 0.9fr 1fr 1.2fr 0.9fr;
+      grid-template-columns: 2.7rem 0.85fr 1.05fr 1.25fr 0.8fr;
       gap: 4px;
       border-bottom: 1px solid var(--border);
       text-align: right;
     }
-
-    .obs-table-header { padding: 6px 4px; font-size: 0.68rem; font-weight: 700; color: var(--text-secondary); }
+    .obs-table-header {
+      padding: 6px 4px;
+      font-size: 0.64rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
     .obs-row { padding: 6px 4px; font-size: 0.74rem; align-items: center; }
+    .obs-row.is-latest {
+      background: rgba(56, 163, 241, 0.08);
+      border-radius: 6px;
+      font-weight: 600;
+    }
     .obs-row:last-child { border-bottom: none; }
     .obs-table-header span:first-child, .obs-row span:first-child { text-align: left; font-weight: 700; color: var(--text-secondary); }
+    .obs-rain-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      line-height: 1.1;
+    }
+    .obs-rain-bar {
+      height: 3px;
+      border-radius: 99px;
+      background: #38a3f1;
+      min-width: 3px;
+    }
+
+    @media (max-width: 440px) {
+      .obs-metric-box { padding: 9px 10px; }
+      .obs-metric-val { font-size: 1.18rem; }
+      .obs-metrics-bottom .obs-metric-val { font-size: 0.92rem; }
+      .obs-metric-sub { font-size: 0.63rem; }
+      .obs-metric-label { font-size: 0.58rem; }
+      .hist-link-hint { font-size: 0.54rem; }
+    }
+
+    @media (max-width: 1024px) and (min-width: 721px) {
+      .grid[data-cols="2"] .obs-metric-val,
+      .grid[data-cols="3"] .obs-metric-val { font-size: 1.1rem; }
+      .grid[data-cols="2"] .obs-metrics-bottom .obs-metric-val,
+      .grid[data-cols="3"] .obs-metrics-bottom .obs-metric-val { font-size: 0.88rem; }
+      .grid[data-cols="2"] .obs-metrics-bottom .hist-link-hint,
+      .grid[data-cols="3"] .obs-metrics-bottom .hist-link-hint { display: none; }
+    }
+
+    :root[data-theme="dark"] .obs-metric-val.is-rain,
+    html.dark .obs-metric-val.is-rain,
+    body.dark .obs-metric-val.is-rain { color: #38bdf8; }
+    :root[data-theme="dark"] .obs-metric-val.is-wind,
+    html.dark .obs-metric-val.is-wind,
+    body.dark .obs-metric-val.is-wind { color: #60a5fa; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .obs-metric-val.is-rain { color: #38bdf8; }
+      :root:not([data-theme="light"]) .obs-metric-val.is-wind { color: #60a5fa; }
+    }
 
     .radar-card { display: flex; flex-direction: column; gap: 10px; }
     .radar-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -4191,6 +4440,217 @@
       return parseFmiStations(await res.text(), lat, lon);
     }
 
+    function windDirLabelFi(deg) {
+      if (!isNum(deg)) return "";
+      const dirs = ["Pohjois", "Koillis", "Itä", "Kaakkois", "Etelä", "Lounais", "Länsi", "Luoteis"];
+      const i = Math.round((((deg % 360) + 360) % 360) / 45) % 8;
+      return `${dirs[i]} · ${Math.round(((deg % 360) + 360) % 360)}°`;
+    }
+
+    function obsSmoothPath(pts) {
+      if (!pts.length) return "";
+      if (pts.length === 1) return `M ${pts[0].x} ${pts[0].y}`;
+      let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i - 1] || pts[i];
+        const p1 = pts[i];
+        const p2 = pts[i + 1];
+        const p3 = pts[i + 2] || p2;
+        const cp1x = p1.x + (p2.x - p0.x) / 6;
+        const cp1y = p1.y + (p2.y - p0.y) / 6;
+        const cp2x = p2.x - (p3.x - p1.x) / 6;
+        const cp2y = p2.y - (p3.y - p1.y) / 6;
+        d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+      }
+      return d;
+    }
+
+    function renderObsInteractiveChart(safeKey, pts) {
+      if (!pts || pts.length < 2) return "";
+      const n = pts.length;
+      const W = 380, H = 158;
+      const padL = 26, padR = 6;
+      const tTop = 28, tBot = 92;
+      const rBase = 148, rMaxH = 34;
+      const colW = (W - padL - padR) / n;
+      const cx = (i) => padL + (i + 0.5) * colW;
+
+      const temps = pts.map((p) => p.temp);
+      const tHi = Math.max(...temps, 1);
+      const tLo = Math.min(...temps, -1);
+      const tSpan = Math.max(tHi - tLo, 3);
+      const ty = (v) => tTop + ((tHi - v) / tSpan) * (tBot - tTop);
+
+      const zeroY = ty(0);
+      const showZero = zeroY >= tTop - 8 && zeroY <= tBot + 8;
+      const zeroPct = Math.max(0, Math.min(100, ((zeroY - tTop) / (tBot - tTop)) * 100));
+
+      const tPts = pts.map((p, i) => ({ x: cx(i), y: ty(p.temp) }));
+      const lineD = obsSmoothPath(tPts);
+      const areaD = `${lineD} L ${tPts[n - 1].x.toFixed(1)} ${tBot} L ${tPts[0].x.toFixed(1)} ${tBot} Z`;
+
+      const maxRain = Math.max(...pts.map((p) => p.precip), 0.5);
+      const barW = Math.min(15, colW * 0.46);
+
+      const barsSvg = pts.map((p, i) => {
+        if (p.precip < 0.05) return "";
+        const bh = Math.max(3.5, (p.precip / maxRain) * rMaxH);
+        const bx = cx(i) - barW / 2;
+        const by = rBase - bh;
+        const lbl = p.precip.toFixed(1).replace(".", ",");
+        return `
+          <rect class="obs-bar" data-idx="${i}" x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="#38a3f1" opacity="0.88"></rect>
+          <text class="obs-halo" x="${cx(i).toFixed(1)}" y="${(by - 4).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="#0284c7">${lbl}</text>`;
+      }).join("");
+
+      const dotsSvg = pts.map((p, i) => {
+        const showLbl = i === 0 || i === n - 1 || i % 2 === 0;
+        const col = p.temp >= 0 ? "#f59e0b" : "#1261d1";
+        const txtCol = p.temp >= 0 ? "#d97706" : "var(--text)";
+        const rv = round1(p.temp) || 0;
+        const tStr = `${rv > 0 ? "+" : ""}${fmtDec(rv)}°`;
+        return `
+          <circle class="obs-pt" data-idx="${i}" cx="${tPts[i].x.toFixed(1)}" cy="${tPts[i].y.toFixed(1)}" r="${i === n - 1 ? 3.4 : 2.3}" fill="${col}" stroke="var(--surface-2)" stroke-width="1.3"></circle>
+          ${showLbl ? `<text class="obs-halo" x="${tPts[i].x.toFixed(1)}" y="${(tPts[i].y - 7.5).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${txtCol}">${tStr}</text>` : ""}`;
+      }).join("");
+
+      const axisHtml = pts.map((p, i) => {
+        const show = n <= 8 || i % 2 === 0 || i === n - 1;
+        return `<span class="obs-hr" data-idx="${i}">${show ? p.label : ""}</span>`;
+      }).join("");
+
+      const padLPct = ((padL / W) * 100).toFixed(2);
+      const padRPct = ((padR / W) * 100).toFixed(2);
+
+      return `
+        <div class="obs-chart-card">
+          <div class="obs-chart-head">
+            <span class="obs-chart-label">Viimeiset ${n} h</span>
+            <span class="p10-legend">
+              <span><span class="p10-dot is-max"></span>°C</span>
+              <span><span class="p10-bar-ico"></span>mm</span>
+            </span>
+          </div>
+          <div class="obs-chart-wrap" data-w="${W}" data-padl="${padL}" data-colw="${colW}" data-n="${n}">
+            <div class="p10-tooltip" aria-live="polite"></div>
+            <svg class="obs-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+              <defs>
+                <linearGradient id="obsLine-${safeKey}" gradientUnits="userSpaceOnUse" x1="0" y1="${tTop}" x2="0" y2="${tBot}">
+                  <stop offset="0%" stop-color="#f59e0b"></stop>
+                  <stop offset="${zeroPct.toFixed(1)}%" stop-color="#f59e0b"></stop>
+                  <stop offset="${zeroPct.toFixed(1)}%" stop-color="#1261d1"></stop>
+                  <stop offset="100%" stop-color="#1261d1"></stop>
+                </linearGradient>
+                <linearGradient id="obsArea-${safeKey}" gradientUnits="userSpaceOnUse" x1="0" y1="${tTop}" x2="0" y2="${tBot}">
+                  <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.16"></stop>
+                  <stop offset="${zeroPct.toFixed(1)}%" stop-color="#38a3f1" stop-opacity="0.12"></stop>
+                  <stop offset="100%" stop-color="#1261d1" stop-opacity="0.02"></stop>
+                </linearGradient>
+              </defs>
+              <rect class="obs-hl-band" x="0" y="${tTop - 8}" width="${colW.toFixed(1)}" height="${rBase - tTop + 8}" rx="4" fill="#38a3f1" opacity="0"></rect>
+              <line class="obs-hl-line" x1="0" y1="${tTop - 8}" x2="0" y2="${rBase}" stroke="#0284c7" stroke-width="1.1" opacity="0"></line>
+              ${showZero ? `<line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${W - padR}" y2="${zeroY.toFixed(1)}" stroke="var(--text)" stroke-width="1.1" stroke-dasharray="4 3" stroke-opacity="0.34"></line>
+              <text class="obs-halo" x="${padL - 5}" y="${(zeroY + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" font-weight="800" fill="var(--text)" opacity="0.72">0°</text>` : ""}
+              <path d="${areaD}" fill="url(#obsArea-${safeKey})"></path>
+              <path d="${lineD}" fill="none" stroke="url(#obsLine-${safeKey})" stroke-width="2.2" stroke-linecap="round"></path>
+              <line x1="${padL}" y1="${rBase}" x2="${W - padR}" y2="${rBase}" stroke="var(--border)" stroke-width="1"></line>
+              ${barsSvg}
+              ${dotsSvg}
+            </svg>
+          </div>
+          <div class="obs-axis" style="grid-template-columns: repeat(${n}, minmax(0, 1fr)); padding-left: ${padLPct}%; padding-right: ${padRPct}%;">
+            ${axisHtml}
+          </div>
+        </div>`;
+    }
+
+    function attachObsInteractiveChart(card, pts) {
+      const wrap = card.querySelector(".obs-chart-wrap");
+      if (!wrap || !pts || pts.length < 2) return;
+      const svg = wrap.querySelector(".obs-svg");
+      const tt = wrap.querySelector(".p10-tooltip");
+      const hlBand = wrap.querySelector(".obs-hl-band");
+      const hlLine = wrap.querySelector(".obs-hl-line");
+      const hrEls = card.querySelectorAll(".obs-hr");
+      const barEls = wrap.querySelectorAll(".obs-bar");
+      const W = Number(wrap.dataset.w);
+      const padL = Number(wrap.dataset.padl);
+      const colW = Number(wrap.dataset.colw);
+      const n = Number(wrap.dataset.n);
+      let activeIdx = -1;
+
+      function setActive(idx) {
+        activeIdx = idx;
+        hrEls.forEach((el) => el.classList.toggle("is-active", Number(el.dataset.idx) === idx));
+        barEls.forEach((el) => {
+          const isSel = Number(el.dataset.idx) === idx;
+          el.setAttribute("fill", isSel ? "#0284c7" : "#38a3f1");
+          el.setAttribute("opacity", isSel ? "1" : "0.88");
+        });
+        if (idx < 0 || idx >= n) {
+          hlBand.setAttribute("opacity", "0");
+          hlLine.setAttribute("opacity", "0");
+          tt.classList.remove("is-visible");
+          return;
+        }
+        const p = pts[idx];
+        const x = padL + (idx + 0.5) * colW;
+        hlBand.setAttribute("x", (x - colW / 2).toFixed(1));
+        hlBand.setAttribute("opacity", "0.14");
+        hlLine.setAttribute("x1", x.toFixed(1));
+        hlLine.setAttribute("x2", x.toFixed(1));
+        hlLine.setAttribute("opacity", "0.55");
+
+        const rv = round1(p.temp) || 0;
+        const tStr = `${rv > 0 ? "+" : ""}${fmtDec(rv)}°`;
+        const rStr = `${p.precip.toFixed(1).replace(".", ",")} mm`;
+        tt.innerHTML = `${p.fullTime}<span class="p10-tt-sep">·</span>${tStr}<span class="p10-tt-sep">·</span><span class="p10-tt-rain">${rStr}</span>`;
+        tt.classList.add("is-visible");
+
+        const wrapW = wrap.clientWidth || 1;
+        const ttW = tt.offsetWidth || 140;
+        const rawLeft = (x / W) * wrapW;
+        const clamped = Math.max(ttW / 2 + 4, Math.min(wrapW - ttW / 2 - 4, rawLeft));
+        tt.style.left = `${clamped.toFixed(1)}px`;
+      }
+
+      function idxFromX(clientX) {
+        const rect = svg.getBoundingClientRect();
+        if (!rect.width) return -1;
+        const relX = ((clientX - rect.left) / rect.width) * W;
+        return Math.max(0, Math.min(n - 1, Math.floor((relX - padL) / colW)));
+      }
+
+      svg.addEventListener("pointerdown", (e) => {
+        const i = idxFromX(e.clientX);
+        setActive(i === activeIdx && e.pointerType !== "mouse" ? -1 : i);
+      });
+      svg.addEventListener("pointermove", (e) => {
+        if (e.pointerType === "mouse" || e.buttons === 1) {
+          const i = idxFromX(e.clientX);
+          if (i !== activeIdx) setActive(i);
+        }
+      });
+      wrap.addEventListener("pointerleave", (e) => {
+        if (e.pointerType === "mouse") setActive(-1);
+      });
+      hrEls.forEach((el) => {
+        el.addEventListener("click", () => {
+          const i = Number(el.dataset.idx);
+          setActive(i === activeIdx ? -1 : i);
+        });
+      });
+    }
+
+    function toggleObsTable(btn) {
+      const acc = btn.closest(".obs-table-acc");
+      if (!acc) return;
+      const open = acc.classList.toggle("is-open");
+      btn.setAttribute("aria-expanded", String(open));
+      const lbl = btn.querySelector(".obs-acc-label");
+      if (lbl) lbl.textContent = open ? "Piilota tuntitaulukko" : btn.dataset.closedLabel;
+    }
+
     async function fetchLocationObservations(loc) {
       const card = $(`obs-card-${loc.key}`);
       if (!card) return;
@@ -4215,36 +4675,73 @@
 
         const latest = res.rows[0];
         const snowVal = res.rows.find((r) => isNum(r.snow_aws))?.snow_aws ?? null;
-        const snowText = snowVal !== null ? (snowVal <= 0 ? "0 cm" : `${Math.round(snowVal)} cm`) : "–";
-        const windText = isNum(latest.ws_10min)
-          ? `${getWindArrowSvg(latest.wd_10min, 13)}${fmtDec(latest.ws_10min)} m/s${isNum(latest.wg_10min) ? ` (${Math.round(latest.wg_10min)})` : ""}`
+        const snowText = snowVal !== null ? (snowVal <= 0 ? `0 <small>cm</small>` : `${Math.round(snowVal)} <small>cm</small>`) : "–";
+        const windValHtml = isNum(latest.ws_10min)
+          ? `${fmtDec(latest.ws_10min)}${isNum(latest.wg_10min) ? ` (${Math.round(latest.wg_10min)})` : ""} <small>m/s</small>`
           : "–";
+        const windSubHtml = isNum(latest.wd_10min)
+          ? `${getWindArrowSvg(latest.wd_10min, 12)}<span>${windDirLabelFi(latest.wd_10min)}</span>`
+          : `<span>Puuska suluissa</span>`;
+
+        // 3 h lämpötilatrendi
+        const refRow = res.rows[3] || res.rows[res.rows.length - 1];
+        let tempSubHtml = `<span>Mitattu arvo</span>`;
+        if (isNum(latest.t2m) && refRow && isNum(refRow.t2m) && refRow !== latest) {
+          const diff = round1(latest.t2m - refRow.t2m) || 0;
+          const hrs = Math.max(1, Math.round((new Date(latest.time).getTime() - new Date(refRow.time).getTime()) / 3600000));
+          const arrow = diff > 0.1 ? "↗" : diff < -0.1 ? "↘" : "→";
+          tempSubHtml = `<span>${arrow} ${diff > 0 ? "+" : ""}${fmtDec(diff)}° / ${hrs} h</span>`;
+        }
+
+        const rainValHtml = isNum(latest.r_1h) ? `${fmtDec(latest.r_1h)} <small>mm</small>` : "–";
+        const rhValHtml = isNum(latest.rh) ? `${Math.round(latest.rh)} <small>%</small>` : "–";
+
+        const ageMin = (Date.now() - new Date(latest.time).getTime()) / 60000;
+        const liveDot = `<span class="obs-live-dot${isFinite(ageMin) && ageMin > 30 ? " is-stale" : ""}" title="${isFinite(ageMin) && ageMin > 30 ? "Havainto yli 30 min vanha" : "Tuore havainto"}"></span>`;
+
         const suppNote = fmtSupplementNote(res.supplemented);
-        const distNote = res.distKm !== null ? `etäisyys ~${res.distKm} km` : loc.stationSub;
+        const distNote = res.distKm !== null ? `~${res.distKm} km` : loc.stationSub;
 
         const chartPts = res.rows.slice(0, 12).reverse()
           .filter((r) => isNum(r.t2m))
-          .map((r) => ({ temp: r.t2m, precip: r.r_1h ?? 0, label: fmtTime(r.time, true).slice(0, 2) }));
-        const chartHtml = renderMiniChart(chartPts, "12 h lämpötila (°C) & sade (mm)");
+          .map((r) => {
+            const ft = fmtTime(r.time, true);
+            return { temp: r.t2m, precip: r.r_1h ?? 0, label: ft.slice(0, 2), fullTime: ft };
+          });
+        const safeKey = String(loc.key).replace(/[^a-zA-Z0-9_-]/g, "_");
+        const chartHtml = renderObsInteractiveChart(safeKey, chartPts);
 
-        const tableHtml = res.rows.slice(0, 12).map((r) => {
+        const sliceRows = res.rows.slice(0, 12);
+        const maxTblRain = Math.max(...sliceRows.map((r) => (isNum(r.r_1h) ? r.r_1h : 0)), 0.5);
+        const tableHtml = sliceRows.map((r, idx) => {
           const rv = isNum(r.t2m) ? round1(r.t2m) || 0 : null;
           const tStr = rv !== null ? `${rv > 0 ? "+" : ""}${fmtDec(rv)}°` : "–";
+          const rVal = isNum(r.r_1h) ? r.r_1h : 0;
+          const barPct = rVal > 0 ? Math.max(12, Math.min(100, (rVal / maxTblRain) * 100)) : 0;
           return `
-            <div class="obs-row">
+            <div class="obs-row${idx === 0 ? " is-latest" : ""}">
               <span>${fmtTime(r.time, true)}</span>
               <span class="obs-temp ${tempClass(rv)}">${tStr}</span>
-              <span>${fmtMm(r.r_1h)}</span>
+              <span class="obs-rain-cell">
+                <span>${fmtMm(r.r_1h)}</span>
+                ${barPct > 0 ? `<span class="obs-rain-bar" style="width:${barPct.toFixed(0)}%"></span>` : ""}
+              </span>
               <span>${isNum(r.ws_10min) ? `<span class="wind-inline">${getWindArrowSvg(r.wd_10min, 10)}${fmtDec(r.ws_10min)} m/s</span>` : "–"}</span>
               <span>${isNum(r.rh) ? `${Math.round(r.rh)} %` : "–"}</span>
             </div>`;
         }).join("");
 
-        const box = (metric, label, hint, val, cls = "") => `
+        const box = (metric, label, hint, val, cls = "", sub = "", dotCls = "") => `
           <div class="obs-metric-box obs-hist-trigger" role="button" tabindex="0" onclick="event.stopPropagation();openObsHistoryModal('${loc.key}','${metric}')">
-            <span class="obs-metric-label"><span>${label}</span><span class="hist-link-hint">${hint} ↗</span></span>
+            <span class="obs-metric-label">
+              <span class="obs-lbl-left">${dotCls ? `<span class="obs-dot ${dotCls}"></span>` : ""}${label}</span>
+              <span class="hist-link-hint">${hint} ↗</span>
+            </span>
             <span class="obs-metric-val ${cls}">${val}</span>
+            ${sub ? `<span class="obs-metric-sub">${sub}</span>` : ""}
           </div>`;
+
+        const closedLbl = `Näytä tuntitaulukko (${sliceRows.length} h)`;
 
         card.innerHTML = `
           <div class="card-header">
@@ -4252,7 +4749,7 @@
               <h2>${esc(loc.stationTitle)}</h2>
               <div class="card-meta">
                 ${buildAutoBadge(loc)}
-                <span>${distNote} · klo ${fmtTime(latest.time, true)}</span>
+                <span>${liveDot}${distNote} · klo ${fmtTime(latest.time, true)}</span>
                 ${suppNote ? `<span class="supplement-note">· ${esc(suppNote)}</span>` : ""}
               </div>
             </div>
@@ -4260,17 +4757,26 @@
           </div>
           ${buildSlotDrawer(loc)}
           <div class="obs-metrics-top">
-            ${box("temp", "Lämpötila", "10 vrk", fmtTempExact(latest.t2m), tempClass(latest.t2m))}
-            ${box("wind", "Tuuli (puuska)", "10 vrk", windText)}
+            ${box("temp", "Lämpötila", "10 vrk", fmtTempExact(latest.t2m), tempClass(latest.t2m), tempSubHtml, "is-temp")}
+            ${box("wind", "Tuuli", "10 vrk", windValHtml, "is-wind", windSubHtml, "is-wind")}
           </div>
           <div class="obs-metrics-bottom">
-            ${box("rain", "Sade", "30 vrk", fmtMm(latest.r_1h))}
+            ${box("rain", "Sade 1h", "30 vrk", rainValHtml, isNum(latest.r_1h) && latest.r_1h > 0 ? "is-rain" : "")}
             ${box("snow", "Lumi", "30 vrk", snowText)}
-            ${box("humidity", "Kosteus", "30 vrk", isNum(latest.rh) ? `${Math.round(latest.rh)} %` : "–")}
+            ${box("humidity", "Kosteus", "30 vrk", rhValHtml)}
           </div>
           ${chartHtml}
-          <div class="obs-table-header"><span>Klo</span><span>Lämpö</span><span>Sade</span><span>Tuuli</span><span>Kosteus</span></div>
-          <div>${tableHtml}</div>`;
+          <div class="obs-table-acc">
+            <button type="button" class="obs-table-toggle" aria-expanded="false" data-closed-label="${closedLbl}" onclick="toggleObsTable(this)">
+              <span class="obs-acc-label">${closedLbl}</span>
+              <svg class="obs-acc-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="obs-table-body">
+              <div class="obs-table-header"><span>Klo</span><span>Lämpö</span><span>Sade</span><span>Tuuli</span><span>Kosteus</span></div>
+              <div>${tableHtml}</div>
+            </div>
+          </div>`;
+        attachObsInteractiveChart(card, chartPts);
         state.obsLoaded[loc.key] = true;
       } catch (err) {
         if (getLoc(loc.key) !== loc) return;
