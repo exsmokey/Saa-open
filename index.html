@@ -1730,6 +1730,50 @@
       :root:not([data-theme="light"]) .p10-kpi-val.is-rain { color: #38bdf8 !important; }
       :root:not([data-theme="light"]) .p10-tooltip { background: #1e293b !important; border: 1px solid rgba(255, 255, 255, 0.16); }
     }
+
+    /* fold/tablet 2-3 col day-row fix */
+    @media (max-width: 1024px) and (min-width: 721px) {
+      .grid[data-cols="2"] .card,
+      .grid[data-cols="3"] .card {
+        padding: 12px 10px;
+      }
+      .grid[data-cols="2"] .day-row,
+      .grid[data-cols="3"] .day-row {
+        grid-template-columns: minmax(4.6rem, 1fr) 1.4rem auto 4.4rem 0.6rem;
+        gap: 4px;
+        padding: 7px 3px;
+        font-size: 0.78rem;
+      }
+      .grid[data-cols="2"] .day-name-line .day-sub,
+      .grid[data-cols="3"] .day-name-line .day-sub {
+        display: block;
+        margin-left: 0;
+        font-size: 0.66rem;
+      }
+      .grid[data-cols="2"] .weather-icon-box,
+      .grid[data-cols="3"] .weather-icon-box {
+        width: 22px;
+        height: 22px;
+      }
+      .grid[data-cols="2"] .temp-pair,
+      .grid[data-cols="3"] .temp-pair {
+        min-width: 0;
+        padding: 0;
+        margin: 0;
+        gap: 2px;
+        justify-content: center;
+      }
+      .grid[data-cols="2"] .temp-max,
+      .grid[data-cols="3"] .temp-max {
+        min-width: 1.75rem;
+        font-size: 0.82rem;
+      }
+      .grid[data-cols="2"] .temp-min,
+      .grid[data-cols="3"] .temp-min {
+        min-width: 1.65rem;
+        font-size: 0.76rem;
+      }
+    }
 </style>
 </head>
 <body>
