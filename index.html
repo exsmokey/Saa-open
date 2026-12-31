@@ -4107,7 +4107,7 @@
       if (radar.timer) return stopRadarAnimation();
       const btn = $("radar-play-btn");
       if (btn) { btn.textContent = "⏸"; btn.classList.add("playing"); }
-      radar.timer = setInterval(() => setRadarFrame((radar.idx + 1) % radar.frames.length), 700);
+      radar.timer = setInterval(() => setRadarFrame((radar.idx + 1) % radar.frames.length), 520);
     }
 
     function loadRadarFrames() {
