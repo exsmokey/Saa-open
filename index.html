@@ -1656,7 +1656,7 @@
     .p10-day.is-active .p10-date,
     .p10-day.is-active .p10-dow { color: #0284c7; }
     .p10-ico { margin-top: 3px; display: inline-flex; align-items: center; justify-content: center; }
-    .p10-ico svg { width: 17px; height: 17px; display: block; }
+    .p10-ico svg { width: 20px; height: 20px; display: block; }
 
     @media (max-width: 440px) {
       .p10-modal { padding: 14px; border-radius: 18px; }
@@ -1670,7 +1670,7 @@
       .p10-legend { gap: 7px; font-size: 0.64rem; }
       .p10-dow { font-size: 0.58rem; }
       .p10-date { font-size: 0.6rem; }
-      .p10-ico svg { width: 15px; height: 15px; }
+      .p10-ico svg { width: 18px; height: 18px; }
     }
 
     /* p10 dark mode */
@@ -4708,10 +4708,10 @@
         const maxDay = days[maxIdx];
         const minDay = days[minIdx];
 
-        const W = 380, H = 228;
-        const padL = 26, padR = 4;
-        const tTop = 36, tBot = 132;
-        const rBase = 218, rMaxH = 48;
+        const W = 380, H = 236;
+        const padL = 28, padR = 4;
+        const tTop = 40, tBot = 136;
+        const rBase = 226, rMaxH = 48;
         const colW = (W - padL - padR) / n;
         const cx = (i) => padL + (i + 0.5) * colW;
 
@@ -4743,7 +4743,7 @@
           const lbl = d.rain.toFixed(1).replace(".", ",");
           return `
             <rect class="p10-bar" data-idx="${i}" x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3.5" fill="#38a3f1" opacity="0.9"></rect>
-            <text class="p10-halo" x="${cx(i).toFixed(1)}" y="${(by - 5).toFixed(1)}" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0284c7">${lbl}</text>`;
+            <text class="p10-halo" x="${cx(i).toFixed(1)}" y="${(by - 6).toFixed(1)}" text-anchor="middle" font-size="11.4" font-weight="700" fill="#0284c7">${lbl}</text>`;
         }).join("");
 
         const dotsSvg = days.map((d, i) => {
@@ -4758,17 +4758,17 @@
             <line x1="${cx(i).toFixed(1)}" y1="${tTop - 4}" x2="${cx(i).toFixed(1)}" y2="${rBase}" stroke="currentColor" stroke-opacity="0.06" stroke-width="1"></line>
             ${peakRing}
             <circle class="p10-dot-max" data-idx="${i}" cx="${maxPts[i].x.toFixed(1)}" cy="${maxPts[i].y.toFixed(1)}" r="${isPeak ? 4.4 : 3.2}" fill="${maxCol}" stroke="var(--p10-surface, #fff)" stroke-width="1.5"></circle>
-            <text class="p10-halo" x="${maxPts[i].x.toFixed(1)}" y="${(maxPts[i].y - (isPeak ? 10 : 8.5)).toFixed(1)}" text-anchor="middle" font-size="${isPeak ? 12 : 11}" font-weight="800" fill="${maxTxtCol}">${fmtTemp(d.max)}</text>
+            <text class="p10-halo" x="${maxPts[i].x.toFixed(1)}" y="${(maxPts[i].y - (isPeak ? 11.5 : 9.5)).toFixed(1)}" text-anchor="middle" font-size="${isPeak ? 13.5 : 12.2}" font-weight="800" fill="${maxTxtCol}">${fmtTemp(d.max)}</text>
             ${troughRing}
             <circle class="p10-dot-min" data-idx="${i}" cx="${minPts[i].x.toFixed(1)}" cy="${minPts[i].y.toFixed(1)}" r="${isTrough ? 4.2 : 2.9}" fill="${isTrough ? "#1261d1" : "#7c96b8"}" stroke="var(--p10-surface, #fff)" stroke-width="1.4"></circle>
-            <text class="p10-halo" x="${minPts[i].x.toFixed(1)}" y="${(minPts[i].y + (isTrough ? 16.5 : 14.5)).toFixed(1)}" text-anchor="middle" font-size="${isTrough ? 11 : 10}" font-weight="${isTrough ? 800 : 700}" fill="${isTrough ? "var(--accent, #1261d1)" : "var(--muted, #64748b)"}">${fmtTemp(d.min)}</text>`;
+            <text class="p10-halo" x="${minPts[i].x.toFixed(1)}" y="${(minPts[i].y + (isTrough ? 18 : 16)).toFixed(1)}" text-anchor="middle" font-size="${isTrough ? 12.2 : 11.2}" font-weight="${isTrough ? 800 : 700}" fill="${isTrough ? "var(--accent, #1261d1)" : "var(--muted, #64748b)"}">${fmtTemp(d.min)}</text>`;
         }).join("");
 
         const axisHtml = days.map((d, i) => `
           <div class="p10-day" data-idx="${i}">
             <span class="p10-dow">${fmtDow(d.iso)}</span>
             <span class="p10-date">${fmtDayShort(d.iso)}</span>
-            <span class="p10-ico">${getWeatherSvg(d.code, 17, d.rain, d.snow)}</span>
+            <span class="p10-ico">${getWeatherSvg(d.code, 20, d.rain, d.snow)}</span>
           </div>`).join("");
 
         const rainDaysTxt = rainDays === 1 ? "1 sadepäivä" : `${rainDays} sadepäivää`;
@@ -4827,7 +4827,7 @@
                 <rect class="p10-hl-band" x="0" y="${tTop - 10}" width="${colW.toFixed(1)}" height="${rBase - tTop + 10}" rx="4" fill="#38a3f1" opacity="0"></rect>
                 <line class="p10-hl-line" x1="0" y1="${tTop - 10}" x2="0" y2="${rBase}" stroke="#0284c7" stroke-width="1.2" opacity="0"></line>
                 ${showZero ? `<line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${W - padR}" y2="${zeroY.toFixed(1)}" stroke="var(--text, #0f1b33)" stroke-width="1.25" stroke-dasharray="4 3" stroke-opacity="0.38"></line>
-                <text class="p10-halo" x="${padL - 5}" y="${(zeroY + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" font-weight="800" fill="var(--text, #0f1b33)" opacity="0.78">0°</text>` : ""}
+                <text class="p10-halo" x="${padL - 5}" y="${(zeroY + 4).toFixed(1)}" text-anchor="end" font-size="11.5" font-weight="800" fill="var(--text, #0f1b33)" opacity="0.78">0°</text>` : ""}
                 <path d="${areaD}" fill="url(#p10BandGrad)"></path>
                 <path d="${minD}" fill="none" stroke="#7c96b8" stroke-width="1.7" stroke-linecap="round"></path>
                 <path d="${maxD}" fill="none" stroke="url(#p10MaxGrad)" stroke-width="2.3" stroke-linecap="round"></path>
