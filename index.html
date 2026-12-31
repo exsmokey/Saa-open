@@ -4116,8 +4116,8 @@
       radar.frameLayers.forEach((l) => radar.map.removeLayer(l));
 
       const latestMs = Math.floor((Date.now() - 10 * 60000) / 300000) * 300000;
-      radar.frames = Array.from({ length: 13 }, (_, i) => {
-        const time = latestMs - (12 - i) * 10 * 60000;
+      radar.frames = Array.from({ length: 25 }, (_, i) => {
+        const time = latestMs - (24 - i) * 5 * 60000;
         return { time, iso: toIsoNoMs(time) };
       });
 
