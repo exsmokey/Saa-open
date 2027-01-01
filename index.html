@@ -5962,6 +5962,11 @@
           out = lang === "sv" ? `${m[1]} d` : `${m[1]} d`;
         } else if ((m = s.match(/^(\d+) sadepv$/))) {
           out = lang === "sv" ? `${m[1]} regnd` : `${m[1]} rainy d`;
+        } else if ((m = s.match(/^(\d+) sadepäivää?$/))) {
+          const n = Number(m[1]);
+          out = lang === "sv" ? `${n} ${n === 1 ? "regndag" : "regndagar"}` : `${n} ${n === 1 ? "rainy day" : "rainy days"}`;
+        } else if ((m = s.match(/^(.+) · (\d+) vrk$/))) {
+          out = lang === "sv" ? `${m[1]} · ${m[2]} dygn` : `${m[1]} · ${m[2]} d`;
         } else if ((m = s.match(/^10 vrk ka\.: (.+)$/))) {
           out = lang === "sv" ? `10 d medel: ${m[1]}` : `10 d avg: ${m[1]}`;
         } else if ((m = s.match(/^10 vrk ylin puuska: (.+)$/))) {
