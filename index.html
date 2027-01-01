@@ -5997,8 +5997,10 @@
           out = `${m[1]} h${m[2]}`;
         } else if ((m = s.match(/^Viimeiset (\d+) h$/))) {
           out = lang === "sv" ? `Senaste ${m[1]} h` : `Last ${m[1]} h`;
-        } else if ((m = s.match(/^klo (\d{1,2}[:.]\d{2})$/i))) {
-          out = lang === "sv" ? `${s[0] === "K" ? "Kl." : "kl."} ${m[1]}` : m[1];
+        } else if ((m = s.match(/^klo (\d{1,2}[:.]\d{2})(?:\s*·\s*Tuorein)?$/i))) {
+          const prefix = lang === "sv" ? `${s[0] === "K" ? "Kl." : "kl."} ` : "";
+          const suffix = /tuorein$/i.test(s) ? (lang === "sv" ? " · Senaste" : " · Latest") : "";
+          out = `${prefix}${m[1]}${suffix}`;
         } else if ((m = s.match(/^Kartta:\s*(.+?)\s*·\s*Tutka:$/))) {
           out = lang === "sv" ? `Karta: ${m[1]} · Radar:` : `Map: ${m[1]} · Radar:`;
         } else if ((m = s.match(/^Päivitetty klo (\d{1,2}[:.]\d{2})( · FMI avoin data)?$/))) {
