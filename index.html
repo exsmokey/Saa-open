@@ -2105,27 +2105,32 @@
     }
     .radar-range-bar {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
-      margin: 0 0 10px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      padding: 3px;
+      margin: 0 0 12px;
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid var(--border, #e2e8f0);
+      border-radius: 10px;
     }
     .radar-range-btn {
       appearance: none;
-      border: 1px solid var(--border, #cbd5e1);
-      background: var(--surface, #ffffff);
+      border: 1px solid transparent;
+      background: transparent;
       color: var(--muted, #475569);
-      border-radius: 999px;
+      border-radius: 8px;
       padding: 6px 8px;
       font: inherit;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
     }
     .radar-range-btn.active {
-      background: var(--accent, #1261d1);
-      border-color: var(--accent, #1261d1);
-      color: #ffffff;
+      background: var(--surface, #ffffff);
+      border-color: var(--border, #e2e8f0);
+      color: var(--accent, #1261d1);
+      box-shadow: 0 1px 3px rgba(15, 27, 51, 0.1);
     }
     body.radar-fs { overflow: hidden !important; }
     body.radar-fs .radar-map-wrap {
@@ -2247,7 +2252,6 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ico-radar"/></svg>
               <span>Sadetutka</span>
             </h2>
-            <p class="radar-subtitle" id="radar-subtitle">Ilmatieteen laitoksen sadealueet · viimeinen 1 h</p>
           </div>
           <span class="radar-time-pill" id="radar-time-label">Ladataan...</span>
         </div>
@@ -2256,7 +2260,6 @@
           <button type="button" class="radar-range-btn active" data-hours="1" aria-pressed="true" onclick="setRadarRange(1)">1 h</button>
           <button type="button" class="radar-range-btn" data-hours="3" aria-pressed="false" onclick="setRadarRange(3)">3 h</button>
           <button type="button" class="radar-range-btn" data-hours="12" aria-pressed="false" onclick="setRadarRange(12)">12 h</button>
-          <button type="button" class="radar-range-btn" data-hours="24" aria-pressed="false" onclick="setRadarRange(24)">24 h</button>
         </div>
 
         <div class="radar-map-wrap">
@@ -4374,12 +4377,11 @@
       $("radar-slider").value = String(radar.idx);
       const ts = radar.frames[radar.idx].time;
       const hhmm = fmtTime(ts, true);
-      const isLatest = radar.idx === radar.frames.length - 1;
       if (radar.rangeHours >= 12) {
         const wd = WEEKDAYS[new Date(`${FMT.dateKeyHel.format(ts)}T12:00:00`).getDay()];
-        $("radar-time-label").textContent = isLatest ? `${wd} ${hhmm} · Tuorein` : `${wd} ${hhmm}`;
+        $("radar-time-label").textContent = `${wd} ${hhmm}`;
       } else {
-        $("radar-time-label").textContent = isLatest ? `Klo ${hhmm} · Tuorein` : `Klo ${hhmm}`;
+        $("radar-time-label").textContent = `Klo ${hhmm}`;
       }
     }
 
@@ -4451,7 +4453,7 @@
     }
 
     function setRadarRange(hours) {
-      if (![1, 3, 12, 24].includes(hours) || radar.rangeHours === hours) return;
+      if (![1, 3, 12].includes(hours) || radar.rangeHours === hours) return;
       const wasPlaying = Boolean(radar.timer);
       radar.rangeHours = hours;
       document.querySelectorAll(".radar-range-btn").forEach((btn) => {
@@ -4459,10 +4461,6 @@
         btn.classList.toggle("active", active);
         btn.setAttribute("aria-pressed", String(active));
       });
-      const sub = $("radar-subtitle");
-      if (sub) {
-        sub.textContent = `Ilmatieteen laitoksen sadealueet · ${hours === 1 ? "viimeinen 1 h" : `viimeiset ${hours} h`}`;
-      }
       loadRadarFrames();
       if (wasPlaying) toggleRadarPlayback();
     }
@@ -4475,8 +4473,7 @@
       const RADAR_PRESETS = {
         1: { stepMin: 5, count: 13 },
         3: { stepMin: 10, count: 19 },
-        12: { stepMin: 30, count: 25 },
-        24: { stepMin: 60, count: 25 }
+        12: { stepMin: 20, count: 37 }
       };
       const cfg = RADAR_PRESETS[radar.rangeHours] || RADAR_PRESETS[1];
       const latestMs = Math.floor((Date.now() - 10 * 60000) / 300000) * 300000;
