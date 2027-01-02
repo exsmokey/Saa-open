@@ -2103,34 +2103,88 @@
       right: max(12px, env(safe-area-inset-right));
       z-index: 9996;
     }
+    .radar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .radar-title-wrap {
+      min-width: 0;
+    }
+    .radar-title-wrap h2 {
+      white-space: nowrap;
+      margin: 0;
+    }
+    .radar-header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
     .radar-range-bar {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 4px;
-      padding: 3px;
-      margin: 0 0 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 1px;
+      padding: 2px;
+      margin: 0;
       background: rgba(148, 163, 184, 0.14);
       border: 1px solid var(--border, #e2e8f0);
       border-radius: 10px;
     }
     .radar-range-btn {
+      position: relative;
       appearance: none;
       border: 1px solid transparent;
       background: transparent;
       color: var(--muted, #475569);
       border-radius: 8px;
-      padding: 6px 8px;
+      padding: 5px 8px;
       font: inherit;
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       font-weight: 700;
+      line-height: 1.1;
+      white-space: nowrap;
       cursor: pointer;
       transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .radar-range-btn:not(.active) + .radar-range-btn:not(.active)::before {
+      content: "";
+      position: absolute;
+      left: -1px;
+      top: 24%;
+      bottom: 24%;
+      width: 1px;
+      background: var(--border, #cbd5e1);
     }
     .radar-range-btn.active {
       background: var(--surface, #ffffff);
       border-color: var(--border, #e2e8f0);
       color: var(--accent, #1261d1);
       box-shadow: 0 1px 3px rgba(15, 27, 51, 0.1);
+    }
+    .radar-time-pill {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    #radar-play-btn {
+      background: var(--accent, #1261d1);
+      border-color: var(--accent, #1261d1);
+      color: #ffffff;
+    }
+    #radar-play-btn.playing {
+      background: var(--accent, #1261d1);
+      border-color: var(--accent, #1261d1);
+      color: #ffffff;
+    }
+    @media (max-width: 400px) {
+      .radar-header { gap: 6px; }
+      .radar-title-wrap h2 { font-size: 1rem; }
+      .radar-range-btn { padding: 4px 6px; font-size: 0.72rem; }
+      .radar-time-pill { padding: 4px 8px; font-size: 0.74rem; }
     }
     body.radar-fs { overflow: hidden !important; }
     body.radar-fs .radar-map-wrap {
@@ -2253,13 +2307,14 @@
               <span>Sadetutka</span>
             </h2>
           </div>
-          <span class="radar-time-pill" id="radar-time-label">Ladataan...</span>
-        </div>
-
-        <div class="radar-range-bar" role="group" aria-label="Tutkan aikaväli">
-          <button type="button" class="radar-range-btn active" data-hours="1" aria-pressed="true" onclick="setRadarRange(1)">1 h</button>
-          <button type="button" class="radar-range-btn" data-hours="3" aria-pressed="false" onclick="setRadarRange(3)">3 h</button>
-          <button type="button" class="radar-range-btn" data-hours="12" aria-pressed="false" onclick="setRadarRange(12)">12 h</button>
+          <div class="radar-header-right">
+            <div class="radar-range-bar" role="group" aria-label="Tutkan aikaväli">
+              <button type="button" class="radar-range-btn active" data-hours="1" aria-pressed="true" onclick="setRadarRange(1)">1 h</button>
+              <button type="button" class="radar-range-btn" data-hours="3" aria-pressed="false" onclick="setRadarRange(3)">3 h</button>
+              <button type="button" class="radar-range-btn" data-hours="12" aria-pressed="false" onclick="setRadarRange(12)">12 h</button>
+            </div>
+            <span class="radar-time-pill" id="radar-time-label">Ladataan...</span>
+          </div>
         </div>
 
         <div class="radar-map-wrap">
