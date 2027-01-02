@@ -2108,67 +2108,79 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       margin-bottom: 12px;
     }
     .radar-title-wrap {
       min-width: 0;
+      flex: 1 1 auto;
     }
     .radar-title-wrap h2 {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: clamp(1rem, 4.2vw, 1.2rem);
+      line-height: 1.1;
       white-space: nowrap;
       margin: 0;
+    }
+    .radar-title-wrap h2 svg {
+      flex-shrink: 0;
     }
     .radar-header-right {
       display: flex;
       align-items: center;
       gap: 6px;
-      margin-left: auto;
       flex-shrink: 0;
     }
     .radar-range-bar {
       display: inline-flex;
       align-items: center;
-      gap: 1px;
+      height: 30px;
       padding: 2px;
       margin: 0;
       background: rgba(148, 163, 184, 0.14);
       border: 1px solid var(--border, #e2e8f0);
-      border-radius: 10px;
+      border-radius: 999px;
+      box-sizing: border-box;
     }
     .radar-range-btn {
-      position: relative;
       appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 24px;
       border: 1px solid transparent;
       background: transparent;
       color: var(--muted, #475569);
-      border-radius: 8px;
-      padding: 5px 8px;
+      border-radius: 999px;
+      padding: 0 9px;
       font: inherit;
       font-size: 0.76rem;
       font-weight: 700;
-      line-height: 1.1;
+      line-height: 1;
       white-space: nowrap;
       cursor: pointer;
       transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .radar-range-btn:not(.active) + .radar-range-btn:not(.active)::before {
-      content: "";
-      position: absolute;
-      left: -1px;
-      top: 24%;
-      bottom: 24%;
-      width: 1px;
-      background: var(--border, #cbd5e1);
     }
     .radar-range-btn.active {
       background: var(--surface, #ffffff);
       border-color: var(--border, #e2e8f0);
       color: var(--accent, #1261d1);
-      box-shadow: 0 1px 3px rgba(15, 27, 51, 0.1);
+      box-shadow: 0 1px 2px rgba(15, 27, 51, 0.1);
     }
     .radar-time-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 30px;
+      padding: 0 10px;
+      font-size: 0.76rem;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
       white-space: nowrap;
       flex-shrink: 0;
+      box-sizing: border-box;
     }
     #radar-play-btn {
       background: var(--accent, #1261d1);
@@ -2180,11 +2192,12 @@
       border-color: var(--accent, #1261d1);
       color: #ffffff;
     }
-    @media (max-width: 400px) {
+    @media (max-width: 390px) {
       .radar-header { gap: 6px; }
-      .radar-title-wrap h2 { font-size: 1rem; }
-      .radar-range-btn { padding: 4px 6px; font-size: 0.72rem; }
-      .radar-time-pill { padding: 4px 8px; font-size: 0.74rem; }
+      .radar-header-right { gap: 5px; }
+      .radar-title-wrap h2 { font-size: 0.96rem; gap: 5px; }
+      .radar-range-btn { padding: 0 7px; font-size: 0.72rem; }
+      .radar-time-pill { padding: 0 8px; font-size: 0.72rem; }
     }
     body.radar-fs { overflow: hidden !important; }
     body.radar-fs .radar-map-wrap {
@@ -2311,7 +2324,6 @@
             <div class="radar-range-bar" role="group" aria-label="Tutkan aikaväli">
               <button type="button" class="radar-range-btn active" data-hours="1" aria-pressed="true" onclick="setRadarRange(1)">1 h</button>
               <button type="button" class="radar-range-btn" data-hours="3" aria-pressed="false" onclick="setRadarRange(3)">3 h</button>
-              <button type="button" class="radar-range-btn" data-hours="12" aria-pressed="false" onclick="setRadarRange(12)">12 h</button>
             </div>
             <span class="radar-time-pill" id="radar-time-label">Ladataan...</span>
           </div>
@@ -4430,14 +4442,8 @@
       radar.idx = Math.max(0, Math.min(idx, radar.frames.length - 1));
       radar.frameLayers.forEach((l, i) => l.setOpacity(i === radar.idx ? 0.72 : 0));
       $("radar-slider").value = String(radar.idx);
-      const ts = radar.frames[radar.idx].time;
-      const hhmm = fmtTime(ts, true);
-      if (radar.rangeHours >= 12) {
-        const wd = WEEKDAYS[new Date(`${FMT.dateKeyHel.format(ts)}T12:00:00`).getDay()];
-        $("radar-time-label").textContent = `${wd} ${hhmm}`;
-      } else {
-        $("radar-time-label").textContent = `Klo ${hhmm}`;
-      }
+      const hhmm = fmtTime(radar.frames[radar.idx].time, true);
+      $("radar-time-label").textContent = `Klo ${hhmm}`;
     }
 
     function stepRadarFrame(delta) {
@@ -4508,7 +4514,7 @@
     }
 
     function setRadarRange(hours) {
-      if (![1, 3, 12].includes(hours) || radar.rangeHours === hours) return;
+      if (![1, 3].includes(hours) || radar.rangeHours === hours) return;
       const wasPlaying = Boolean(radar.timer);
       radar.rangeHours = hours;
       document.querySelectorAll(".radar-range-btn").forEach((btn) => {
@@ -4527,8 +4533,7 @@
 
       const RADAR_PRESETS = {
         1: { stepMin: 5, count: 13 },
-        3: { stepMin: 10, count: 19 },
-        12: { stepMin: 20, count: 37 }
+        3: { stepMin: 10, count: 19 }
       };
       const cfg = RADAR_PRESETS[radar.rangeHours] || RADAR_PRESETS[1];
       const latestMs = Math.floor((Date.now() - 10 * 60000) / 300000) * 300000;
