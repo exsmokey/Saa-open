@@ -2424,7 +2424,8 @@
       cols: "weather_grid_cols_v1",
       scope: "weather_search_scope_v1",
       theme: "weather_theme",
-      lang: "weather_lang"
+      lang: "weather_lang",
+      view: "weather_active_view_v1"
     };
     const QUICK_CITIES = [
       "Helsinki", "Tampere", "Turku", "Oulu", "Rovaniemi", "Kuopio",
@@ -3825,6 +3826,7 @@
       if (!["forecast", "observations", "radar"].includes(nextView) || state.view === nextView) return;
       closeAllAutocomplete();
       state.view = nextView;
+      store.set(STORAGE.view, nextView);
 
       const isForecast = nextView === "forecast";
       const isObs = nextView === "observations";
@@ -5663,6 +5665,14 @@
       });
     })();
 </script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      try {
+        const savedView = store.get(STORAGE.view);
+        if (savedView && savedView !== "forecast") setView(savedView);
+      } catch {}
+    });
+  </script>
   <script>
     (function () {
       const LANG_KEY = "weather_lang";
