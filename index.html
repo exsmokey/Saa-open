@@ -4834,6 +4834,7 @@
           map = mergeStationMaps([map, wide]);
           res = consolidateStations(map, paramKeys, res.primaryKey);
         }
+        res.rows = res.rows.filter((r) => ["t2m", "ws_10min", "r_1h", "rh"].some((k) => isNum(r[k])));
         if (!res.rows.length) throw new Error("Ei havaintoja lähialueelta");
 
         const latest = res.rows[0];
