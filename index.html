@@ -4680,10 +4680,10 @@
     function renderObsInteractiveChart(safeKey, pts) {
       if (!pts || pts.length < 2) return "";
       const n = pts.length;
-      const W = 380, H = 164;
+      const W = 380, H = 142;
       const padL = 28, padR = 6;
-      const tTop = 30, tBot = 96;
-      const rBase = 154, rMaxH = 34;
+      const tTop = 28, tBot = 82;
+      const rBase = 134, rMaxH = 32;
       const colW = (W - padL - padR) / n;
       const cx = (i) => padL + (i + 0.5) * colW;
 
