@@ -4966,29 +4966,47 @@
         if (!res.rows.length) throw new Error("Ei havaintoja lähialueelta");
 
         const latest = res.rows[0];
+        const latestTempRow = res.rows.find((r) => isNum(r.t2m)) || latest;
+        const latestWindRow = res.rows.find((r) => isNum(r.ws_10min)) || latest;
+        const latestRainRow = res.rows.find((r) => isNum(r.r_1h)) || latest;
+        const latestRhRow = res.rows.find((r) => isNum(r.rh)) || latest;
+        const latestTemp = isNum(latestTempRow.t2m) ? latestTempRow.t2m : latest.t2m;
+        const latestWind = isNum(latestWindRow.ws_10min) ? latestWindRow.ws_10min : null;
+        const latestGust = isNum(latestWindRow.wg_10min)
+          ? latestWindRow.wg_10min
+          : (res.rows.find((r) => isNum(r.wg_10min))?.wg_10min ?? null);
+        const latestWindDir = isNum(latestWindRow.wd_10min)
+          ? latestWindRow.wd_10min
+          : (res.rows.find((r) => isNum(r.wd_10min))?.wd_10min ?? null);
+
         const snowVal = res.rows.find((r) => isNum(r.snow_aws))?.snow_aws ?? null;
         const snowText = snowVal !== null ? (snowVal <= 0 ? `0 <small>cm</small>` : `${Math.round(snowVal)} <small>cm</small>`) : "–";
-        const windValHtml = isNum(latest.ws_10min)
-          ? `${fmtDec(latest.ws_10min)}${isNum(latest.wg_10min) ? ` (${Math.round(latest.wg_10min)})` : ""} <small>m/s</small>`
+        const windValHtml = latestWind !== null
+          ? `${fmtDec(latestWind)}${latestGust !== null ? ` (${Math.round(latestGust)})` : ""} <small>m/s</small>`
           : "–";
-        const windSubHtml = isNum(latest.wd_10min)
-          ? `${getWindArrowSvg(latest.wd_10min, 12)}<span>${windDirLabelFi(latest.wd_10min)}</span>`
+        const windSubHtml = latestWindDir !== null
+          ? `${getWindArrowSvg(latestWindDir, 12)}<span>${windDirLabelFi(latestWindDir)}</span>`
           : `<span>Puuska suluissa</span>`;
 
-        // 3 h lämpötilatrendi
-        const refRow = res.rows[3] || res.rows[res.rows.length - 1];
+        // 3 h lämpötilatrendi uusimmasta mitatusta lämpötilasta
+        const tempIdx = Math.max(0, res.rows.indexOf(latestTempRow));
+        const refRow = res.rows[tempIdx + 3] || res.rows[res.rows.length - 1];
         let tempSubHtml = `<span>Mitattu arvo</span>`;
-        if (isNum(latest.t2m) && refRow && isNum(refRow.t2m) && refRow !== latest) {
-          const diff = round1(latest.t2m - refRow.t2m) || 0;
-          const hrs = Math.max(1, Math.round((new Date(latest.time).getTime() - new Date(refRow.time).getTime()) / 3600000));
+        if (isNum(latestTemp) && refRow && isNum(refRow.t2m) && refRow !== latestTempRow) {
+          const diff = round1(latestTemp - refRow.t2m) || 0;
+          const hrs = Math.max(1, Math.round((new Date(latestTempRow.time).getTime() - new Date(refRow.time).getTime()) / 3600000));
           const arrow = diff > 0.1 ? "↗" : diff < -0.1 ? "↘" : "→";
           tempSubHtml = `<span>${arrow} ${diff > 0 ? "+" : ""}${fmtDec(diff)}° / ${hrs} h</span>`;
         }
 
-        const rainValHtml = isNum(latest.r_1h) ? `${fmtDec(latest.r_1h)} <small>mm</small>` : "–";
-        const rhValHtml = isNum(latest.rh) ? `${Math.round(latest.rh)} <small>%</small>` : "–";
+        const rainValHtml = isNum(latestRainRow.r_1h) ? `${fmtDec(latestRainRow.r_1h)} <small>mm</small>` : "–";
+        const rhValHtml = isNum(latestRhRow.rh) ? `${Math.round(latestRhRow.rh)} <small>%</small>` : "–";
 
-        const ageMin = (Date.now() - new Date(latest.time).getTime()) / 60000;
+        const freshestTime = [latestTempRow.time, latestWindRow.time, latest.time]
+          .map((t) => new Date(t).getTime())
+          .filter((ms) => Number.isFinite(ms))
+          .reduce((a, b) => Math.max(a, b), 0);
+        const ageMin = freshestTime ? (Date.now() - freshestTime) / 60000 : (Date.now() - new Date(latest.time).getTime()) / 60000;
         const liveDot = `<span class="obs-live-dot${isFinite(ageMin) && ageMin > 30 ? " is-stale" : ""}" title="${isFinite(ageMin) && ageMin > 30 ? "Havainto yli 30 min vanha" : "Tuore havainto"}"></span>`;
 
         const suppNote = fmtSupplementNote(res.supplemented);
@@ -5051,7 +5069,7 @@
           </div>
           ${buildSlotDrawer(loc)}
           <div class="obs-metrics-top">
-            ${box("temp", "Lämpötila", "10 vrk", fmtTempExact(latest.t2m), tempClass(latest.t2m), tempSubHtml, "is-temp")}
+            ${box("temp", "Lämpötila", "10 vrk", fmtTempExact(latestTemp), tempClass(latestTemp), tempSubHtml, "is-temp")}
             ${box("wind", "Tuuli", "10 vrk", windValHtml, "is-wind", windSubHtml, "is-wind")}
           </div>
           <div class="obs-metrics-bottom">
