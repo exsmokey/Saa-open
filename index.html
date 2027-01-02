@@ -2200,6 +2200,25 @@
       .radar-time-pill { padding: 0 8px; font-size: 0.72rem; }
     }
     body.radar-fs { overflow: hidden !important; }
+    body.radar-fs #radar-time-label {
+      position: fixed !important;
+      top: max(12px, env(safe-area-inset-top)) !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      z-index: 9996 !important;
+      height: 36px !important;
+      padding: 0 14px !important;
+      font-size: 0.88rem !important;
+      font-weight: 700 !important;
+      border-radius: 999px !important;
+      background: var(--card-bg, rgba(255, 255, 255, 0.92)) !important;
+      color: var(--text, #0f172a) !important;
+      border: 1px solid var(--border, rgba(148, 163, 184, 0.4)) !important;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18) !important;
+      backdrop-filter: blur(8px) !important;
+      -webkit-backdrop-filter: blur(8px) !important;
+      pointer-events: none;
+    }
     body.radar-fs .radar-map-wrap {
       position: fixed !important;
       inset: 0 !important;
@@ -2341,9 +2360,6 @@
           <button type="button" class="radar-btn" onclick="stepRadarFrame(-1)" title="Edellinen kuva" aria-label="Edellinen tutkakuva">‹</button>
           <input class="radar-slider" id="radar-slider" type="range" min="0" max="0" value="0" oninput="setRadarFrame(Number(this.value))" aria-label="Tutkakuvan aikajana">
           <button type="button" class="radar-btn" onclick="stepRadarFrame(1)" title="Seuraava kuva" aria-label="Seuraava tutkakuva">›</button>
-          <button type="button" class="radar-btn" id="radar-map-style-btn" onclick="cycleRadarBaseStyle()" title="Vaihda karttapohja (Kartta / Maasto)" aria-label="Vaihda karttapohja">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ico-map"/></svg>
-          </button>
           <button type="button" class="radar-btn" onclick="recenterRadarMap()" title="Keskitä kohteisiin" aria-label="Keskitä kartta">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
           </button>
@@ -2461,7 +2477,7 @@
           <li><strong>Open-Meteo</strong> – paikkakuntahaku ja sääennusteet</li>
           <li><strong>Ilmatieteen laitos</strong> – säähavainnot, säävaroitukset ja sadetutka</li>
           <li><strong>BigDataCloud</strong> – paikannimen haku paikannusta käytettäessä</li>
-          <li><strong>OpenStreetMap / OpenTopoMap</strong> – sadetutkan karttapohjat</li>
+          <li><strong>OpenStreetMap</strong> – sadetutkan karttapohja</li>
           <li><strong>unpkg.com</strong> – Leaflet-karttakirjaston lataus</li>
         </ul>
       </div>
@@ -2597,7 +2613,6 @@
       drop: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.7C12 2.7 6 9.5 6 14a6 6 0 0 0 12 0c0-4.5-6-11.3-6-11.3Z"/></svg>`,
       snow: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M4.9 6l14.2 12M19.1 6 4.9 18"/></svg>`,
       map: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ico-map"/></svg>`,
-      topo: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>`,
       warn: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`
     };
 
@@ -2624,7 +2639,6 @@
     const radar = {
       map: null,
       baseLayer: null,
-      style: "osm",
       frameLayers: [],
       frames: [],
       idx: 0,
@@ -4370,23 +4384,11 @@
     function applyRadarBaseMap() {
       if (!radar.map || typeof L === "undefined") return;
       if (radar.baseLayer) radar.map.removeLayer(radar.baseLayer);
-      const topo = radar.style === "topo";
       radar.baseLayer = L.tileLayer(
-        topo ? "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png" : "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-        topo ? { subdomains: "abc", maxZoom: 14, className: "radar-base-tiles" } : { maxZoom: 15, className: "radar-base-tiles auto-dark" }
+        "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+        { maxZoom: 15, className: "radar-base-tiles auto-dark" }
       ).addTo(radar.map);
       radar.baseLayer.bringToBack();
-    }
-
-    function cycleRadarBaseStyle() {
-      radar.style = radar.style === "osm" ? "topo" : "osm";
-      const btn = $("radar-map-style-btn");
-      if (btn) {
-        const topo = radar.style === "topo";
-        btn.innerHTML = topo ? ICO.topo : ICO.map;
-        btn.title = topo ? "Maastokartta aktiivinen (vaihda peruskarttaan)" : "Peruskartta aktiivinen (vaihda maastokarttaan)";
-      }
-      applyRadarBaseMap();
     }
 
     function updateRadarMarkers() {
@@ -5959,8 +5961,6 @@
           "Seuraava tutkakuva": "Nästa radarbild",
           "Tutkakuvan aikajana": "Radarbildens tidslinje",
           "Tutkan aikaväli": "Radarns tidsintervall",
-          "Vaihda karttapohja (Kartta / Maasto)": "Byt kartbakgrund (Karta / Terräng)",
-          "Vaihda karttapohja": "Byt kartbakgrund",
           "Keskitä kohteisiin": "Centrera på platser",
           "Keskitä kartta": "Centrera karta",
           "Laajenna sadetutka": "Helskärm",
@@ -6092,8 +6092,6 @@
           "Seuraava tutkakuva": "Next radar frame",
           "Tutkakuvan aikajana": "Radar timeline",
           "Tutkan aikaväli": "Radar time range",
-          "Vaihda karttapohja (Kartta / Maasto)": "Switch base map (Map / Topo)",
-          "Vaihda karttapohja": "Switch base map",
           "Keskitä kohteisiin": "Center on locations",
           "Keskitä kartta": "Center map",
           "Laajenna sadetutka": "Fullscreen radar",
@@ -6136,7 +6134,7 @@
             <li><strong>Open-Meteo</strong> – ortssökning och väderprognoser</li>
             <li><strong>Meteorologiska institutet (FMI)</strong> – väderobservationer, varningar och regnradar</li>
             <li><strong>BigDataCloud</strong> – ortnamn vid positionering</li>
-            <li><strong>OpenStreetMap / OpenTopoMap</strong> – bakgrundskartor för regnradarn</li>
+            <li><strong>OpenStreetMap</strong> – bakgrundskarta för regnradarn</li>
           </ul>`,
         en: `
           <p><strong>No tracking or backend server:</strong> POUTA runs entirely in your browser. The app uses no cookies, analytics, ad networks, or user accounts, and does not collect data on any server of its own.</p>
@@ -6147,7 +6145,7 @@
             <li><strong>Open-Meteo</strong> – location search and weather forecasts</li>
             <li><strong>Finnish Meteorological Institute (FMI)</strong> – observations, warnings, and rain radar</li>
             <li><strong>BigDataCloud</strong> – reverse geocoding when using location</li>
-            <li><strong>OpenStreetMap / OpenTopoMap</strong> – radar base maps</li>
+            <li><strong>OpenStreetMap</strong> – radar base map</li>
           </ul>`
       };
 
