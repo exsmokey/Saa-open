@@ -4680,10 +4680,9 @@
     function renderObsInteractiveChart(safeKey, pts) {
       if (!pts || pts.length < 2) return "";
       const n = pts.length;
-      const W = 380, H = 142;
+      const W = 380;
       const padL = 28, padR = 6;
-      const tTop = 28, tBot = 82;
-      const rBase = 134, rMaxH = 32;
+      const tTop = 26, tBot = 80;
       const colW = (W - padL - padR) / n;
       const cx = (i) => padL + (i + 0.5) * colW;
 
@@ -4698,8 +4697,13 @@
       const zeroPct = Math.max(0, Math.min(100, ((zeroY - tTop) / (tBot - tTop)) * 100));
 
       const tPts = pts.map((p, i) => ({ x: cx(i), y: ty(p.temp) }));
+      const lowestPtY = Math.max(...tPts.map((p) => p.y));
+      const rMaxH = 30;
+      const rBase = Math.max(Math.round(lowestPtY + 54), showZero ? Math.round(zeroY + 14) : 0);
+      const H = rBase + 10;
+      const areaBot = Math.min(tBot, rBase);
       const lineD = obsSmoothPath(tPts);
-      const areaD = `${lineD} L ${tPts[n - 1].x.toFixed(1)} ${tBot} L ${tPts[0].x.toFixed(1)} ${tBot} Z`;
+      const areaD = `${lineD} L ${tPts[n - 1].x.toFixed(1)} ${areaBot} L ${tPts[0].x.toFixed(1)} ${areaBot} Z`;
 
       const maxRain = Math.max(...pts.map((p) => p.precip), 0.5);
       const barW = Math.min(15, colW * 0.46);
