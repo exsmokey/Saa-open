@@ -2103,6 +2103,30 @@
       right: max(12px, env(safe-area-inset-right));
       z-index: 9996;
     }
+    .radar-range-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin: 0 0 10px;
+    }
+    .radar-range-btn {
+      appearance: none;
+      border: 1px solid var(--border, #cbd5e1);
+      background: var(--surface, #ffffff);
+      color: var(--muted, #475569);
+      border-radius: 999px;
+      padding: 6px 8px;
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .radar-range-btn.active {
+      background: var(--accent, #1261d1);
+      border-color: var(--accent, #1261d1);
+      color: #ffffff;
+    }
     body.radar-fs { overflow: hidden !important; }
     body.radar-fs .radar-map-wrap {
       position: fixed !important;
@@ -2223,9 +2247,16 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ico-radar"/></svg>
               <span>Sadetutka</span>
             </h2>
-            <p class="radar-subtitle">Ilmatieteen laitoksen sadealueet · viimeiset 2 h</p>
+            <p class="radar-subtitle" id="radar-subtitle">Ilmatieteen laitoksen sadealueet · viimeinen 1 h</p>
           </div>
           <span class="radar-time-pill" id="radar-time-label">Ladataan...</span>
+        </div>
+
+        <div class="radar-range-bar" role="group" aria-label="Tutkan aikaväli">
+          <button type="button" class="radar-range-btn active" data-hours="1" aria-pressed="true" onclick="setRadarRange(1)">1 h</button>
+          <button type="button" class="radar-range-btn" data-hours="3" aria-pressed="false" onclick="setRadarRange(3)">3 h</button>
+          <button type="button" class="radar-range-btn" data-hours="12" aria-pressed="false" onclick="setRadarRange(12)">12 h</button>
+          <button type="button" class="radar-range-btn" data-hours="24" aria-pressed="false" onclick="setRadarRange(24)">24 h</button>
         </div>
 
         <div class="radar-map-wrap">
@@ -2529,7 +2560,8 @@
       idx: 0,
       timer: null,
       markersLayer: null,
-      resizeObserver: null
+      resizeObserver: null,
+      rangeHours: 1
     };
 
     const acMap = new WeakMap();
@@ -4340,8 +4372,15 @@
       radar.idx = Math.max(0, Math.min(idx, radar.frames.length - 1));
       radar.frameLayers.forEach((l, i) => l.setOpacity(i === radar.idx ? 0.72 : 0));
       $("radar-slider").value = String(radar.idx);
-      const hhmm = fmtTime(radar.frames[radar.idx].time, true);
-      $("radar-time-label").textContent = radar.idx === radar.frames.length - 1 ? `Klo ${hhmm} · Tuorein` : `Klo ${hhmm}`;
+      const ts = radar.frames[radar.idx].time;
+      const hhmm = fmtTime(ts, true);
+      const isLatest = radar.idx === radar.frames.length - 1;
+      if (radar.rangeHours >= 12) {
+        const wd = WEEKDAYS[new Date(`${FMT.dateKeyHel.format(ts)}T12:00:00`).getDay()];
+        $("radar-time-label").textContent = isLatest ? `${wd} ${hhmm} · Tuorein` : `${wd} ${hhmm}`;
+      } else {
+        $("radar-time-label").textContent = isLatest ? `Klo ${hhmm} · Tuorein` : `Klo ${hhmm}`;
+      }
     }
 
     function stepRadarFrame(delta) {
@@ -4411,14 +4450,38 @@
       radar.timer = setInterval(() => setRadarFrame((radar.idx + 1) % radar.frames.length), 520);
     }
 
+    function setRadarRange(hours) {
+      if (![1, 3, 12, 24].includes(hours) || radar.rangeHours === hours) return;
+      const wasPlaying = Boolean(radar.timer);
+      radar.rangeHours = hours;
+      document.querySelectorAll(".radar-range-btn").forEach((btn) => {
+        const active = Number(btn.dataset.hours) === hours;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+      const sub = $("radar-subtitle");
+      if (sub) {
+        sub.textContent = `Ilmatieteen laitoksen sadealueet · ${hours === 1 ? "viimeinen 1 h" : `viimeiset ${hours} h`}`;
+      }
+      loadRadarFrames();
+      if (wasPlaying) toggleRadarPlayback();
+    }
+
     function loadRadarFrames() {
       if (!radar.map || typeof L === "undefined") return;
       stopRadarAnimation();
       radar.frameLayers.forEach((l) => radar.map.removeLayer(l));
 
+      const RADAR_PRESETS = {
+        1: { stepMin: 5, count: 13 },
+        3: { stepMin: 10, count: 19 },
+        12: { stepMin: 30, count: 25 },
+        24: { stepMin: 60, count: 25 }
+      };
+      const cfg = RADAR_PRESETS[radar.rangeHours] || RADAR_PRESETS[1];
       const latestMs = Math.floor((Date.now() - 10 * 60000) / 300000) * 300000;
-      radar.frames = Array.from({ length: 25 }, (_, i) => {
-        const time = latestMs - (24 - i) * 5 * 60000;
+      radar.frames = Array.from({ length: cfg.count }, (_, i) => {
+        const time = latestMs - (cfg.count - 1 - i) * cfg.stepMin * 60000;
         return { time, iso: toIsoNoMs(time) };
       });
 
@@ -5838,6 +5901,7 @@
           "Seuraava kuva": "Nästa bild",
           "Seuraava tutkakuva": "Nästa radarbild",
           "Tutkakuvan aikajana": "Radarbildens tidslinje",
+          "Tutkan aikaväli": "Radarns tidsintervall",
           "Vaihda karttapohja (Kartta / Maasto)": "Byt kartbakgrund (Karta / Terräng)",
           "Vaihda karttapohja": "Byt kartbakgrund",
           "Keskitä kohteisiin": "Centrera på platser",
@@ -5970,6 +6034,7 @@
           "Seuraava kuva": "Next frame",
           "Seuraava tutkakuva": "Next radar frame",
           "Tutkakuvan aikajana": "Radar timeline",
+          "Tutkan aikaväli": "Radar time range",
           "Vaihda karttapohja (Kartta / Maasto)": "Switch base map (Map / Topo)",
           "Vaihda karttapohja": "Switch base map",
           "Keskitä kohteisiin": "Center on locations",
@@ -6061,6 +6126,12 @@
           const prefix = lang === "sv" ? `${s[0] === "K" ? "Kl." : "kl."} ` : "";
           const suffix = /tuorein$/i.test(s) ? (lang === "sv" ? " · Senaste" : " · Latest") : "";
           out = `${prefix}${m[1]}${suffix}`;
+        } else if ((m = s.match(/^(Su|Ma|Ti|Ke|To|Pe|La) (\d{1,2}[:.]\d{2})(?:\s*·\s*Tuorein)?$/))) {
+          const wd = dict[m[1]] || m[1];
+          const suffix = /tuorein$/i.test(s) ? (lang === "sv" ? " · Senaste" : " · Latest") : "";
+          out = `${wd} ${m[2]}${suffix}`;
+        } else if ((m = s.match(/^Ilmatieteen laitoksen sadealueet · viimei(?:nen|set) (\d+) h$/))) {
+          out = lang === "sv" ? `Meteorologiska institutets regnområden · senaste ${m[1]} h` : `FMI rain areas · last ${m[1]} h`;
         } else if ((m = s.match(/^Kartta:\s*(.+?)\s*·\s*Tutka:$/))) {
           out = lang === "sv" ? `Karta: ${m[1]} · Radar:` : `Map: ${m[1]} · Radar:`;
         } else if ((m = s.match(/^Päivitetty klo (\d{1,2}[:.]\d{2})( · FMI avoin data)?$/))) {
